@@ -1,0 +1,17 @@
+import AppLeftSidebar from "@/components/layout/app-left-sidebar"
+
+import RoutePanel from "@/components/layout/route-panel"
+import MapRender from "@/components/layout/map-render"
+import { INITIAL_SPOTS } from "@/data/initial-pin"
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex h-dvh md:p-2">
+      <div className="relative isolate flex min-w-0 flex-1 overflow-hidden md:rounded-2xl md:border md:border-sidebar-border">
+        <AppLeftSidebar />
+        <RoutePanel>{children}</RoutePanel>
+        <MapRender initialSpots={INITIAL_SPOTS} />
+      </div>
+    </div>
+  )
+}
