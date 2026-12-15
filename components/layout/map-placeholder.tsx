@@ -180,7 +180,7 @@ export function CityMap({
         type="button"
         onClick={handleRecenter}
         title="Recenter City View"
-        className="absolute right-[10px] bottom-[82px] z-20 flex h-[29px] w-[29px] items-center justify-center rounded-[4px] border bg-popover text-popover-foreground shadow-sm transition-colors hover:bg-accent"
+        className="absolute right-[10px] bottom-[calc(82px+var(--dock-offset))] z-20 flex h-[29px] w-[29px] items-center justify-center rounded-[4px] border bg-popover text-popover-foreground shadow-sm transition-colors hover:bg-accent"
       >
         <svg
           className="h-3.5 w-3.5"

@@ -159,6 +159,23 @@
   }
 }
 
+/* Keeps the map controls clear of the mobile dock */
+:root {
+  --dock-offset: 0px;
+}
+
+@media (width < 48rem) {
+  :root {
+    --dock-offset: calc(
+      max(0.75rem, env(safe-area-inset-bottom)) + 4.125rem
+    );
+  }
+}
+
+.maplibregl-ctrl-bottom-right {
+  bottom: var(--dock-offset);
+}
+
 .maplibregl-ctrl-group {
   background-color: var(--popover);
   color: var(--popover-foreground);

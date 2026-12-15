@@ -1,26 +1,50 @@
 "use client"
 
 import { LeftNavLinks } from "@/data/left-nav-links"
+import { PlusFreeIcons } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
 
+const glass =
+  "border border-white/60 bg-linear-to-b from-white/45 to-white/20 shadow-[0_8px_32px_#0000001f,inset_0_1px_1px_#ffffffb3,inset_0_-1px_1px_#ffffff4d] backdrop-blur-md backdrop-saturate-200 dark:border-white/15 dark:from-white/15 dark:to-white/5 dark:shadow-[0_8px_32px_#00000066,inset_0_1px_1px_#ffffff40,inset_0_-1px_1px_#ffffff14]"
+
+const pressable =
+  "transition duration-150 hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-ring active:scale-95 active:bg-white/40 motion-reduce:transition-none motion-reduce:active:scale-100 dark:hover:bg-white/10 dark:active:bg-white/15"
+
 export default function MobileDock() {
   return (
-    <nav
-      aria-label="Main navigation"
-      className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 gap-1 rounded-[1.75rem] border border-white/45 bg-sidebar/75 p-1.5 text-sidebar-foreground shadow-[0_8px_32px_#0003,inset_0_1px_0_#ffffff55] backdrop-blur-xl backdrop-saturate-150 md:hidden dark:border-white/15"
-    >
-      {LeftNavLinks.map(({ name, url, icon }) => (
-        <Link
-          key={url}
-          href={url}
-          scroll={false}
-          className="flex min-h-14 w-[4.5rem] flex-col items-center justify-center gap-1 rounded-[1.3rem] text-[11px] font-medium hover:bg-accent/80 focus-visible:outline-ring active:bg-accent"
+    <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 text-sidebar-foreground md:hidden">
+      <nav
+        aria-label="Main navigation"
+        className={`flex gap-0.5 rounded-full p-1 ${glass}`}
+      >
+        {LeftNavLinks.map(({ name, url, icon }) => (
+          <Link
+            key={url}
+            href={url}
+            scroll={false}
+            className={`flex h-14 w-[4.25rem] flex-col items-center justify-center gap-1 rounded-full text-[11px] font-medium ${pressable}`}
+          >
+            <HugeiconsIcon icon={icon} size={22} aria-hidden="true" />
+            {name}
+          </Link>
+        ))}
+      </nav>
+      <div className={`rounded-full p-1 ${glass}`}>
+        <button
+          type="button"
+          aria-label="Add a spot"
+          title="Add a spot"
+          className={`grid size-14 place-items-center rounded-full ${pressable}`}
         >
-          <HugeiconsIcon icon={icon} size={22} aria-hidden="true" />
-          {name}
-        </Link>
-      ))}
-    </nav>
+          <HugeiconsIcon
+            icon={PlusFreeIcons}
+            size={26}
+            strokeWidth={2}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+    </div>
   )
 }
