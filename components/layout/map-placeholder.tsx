@@ -43,16 +43,20 @@ export function CityMap({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map())
+  const appliedStyleRef = useRef<string | null>(null)
   const [mapLoaded, setMapLoaded] = useState(false)
 
   // 1. Initialize MapLibre once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return
 
+    const style = isDark ? MAP_STYLES.dark : MAP_STYLES.light
+    appliedStyleRef.current = style
+
     maplibregl.setWorkerUrl("/maplibre-worker.js")
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: isDark ? MAP_STYLES.dark : MAP_STYLES.light,
+      style,
       center: initialCenter,
       zoom: initialZoom,
       attributionControl: false,
@@ -77,8 +81,11 @@ export function CityMap({
 
   // 2. Sync Light / Dark theme
   useEffect(() => {
-    if (!mapRef.current) return
-    mapRef.current.setStyle(isDark ? MAP_STYLES.dark : MAP_STYLES.light)
+    const style = isDark ? MAP_STYLES.dark : MAP_STYLES.light
+    // The map is created with the current style, so only act on real changes
+    if (!mapRef.current || appliedStyleRef.current === style) return
+    appliedStyleRef.current = style
+    mapRef.current.setStyle(style)
   }, [isDark])
 
   // 3. Render custom DropSpot markers
