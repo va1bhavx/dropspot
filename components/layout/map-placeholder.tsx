@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react"
 import * as maplibregl from "maplibre-gl"
+import { Button } from "../ui/button"
+import MapBrand from "./map-brand"
 
 export interface DropSpotPin {
   id: string
@@ -173,8 +175,8 @@ export function CityMap({
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div ref={containerRef} className="h-full w-full" />
-
-      <button
+      <MapBrand />
+      <Button
         type="button"
         onClick={handleRecenter}
         title="Recenter City View"
@@ -190,7 +192,7 @@ export function CityMap({
           <circle cx="12" cy="12" r="3" />
           <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
         </svg>
-      </button>
+      </Button>
     </div>
   )
 }
