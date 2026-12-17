@@ -11,7 +11,7 @@ import type { Place } from "@/lib/places"
 import { formatSpotCount, type SpotList } from "@/lib/saved-spots"
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import ExploreLink from "./explore-link"
+import ExploreLink from "@/components/places/explore-link"
 
 interface ListDetailsProps {
   list: SpotList

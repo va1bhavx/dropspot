@@ -15,7 +15,9 @@ export default function AppLeftSidebar() {
       <ul className="flex flex-col gap-2">
         {LeftNavLinks.map((l) => {
           const isActive: boolean =
-            pathname === l.url || (pathname === "/map" && l.url === "/explore")
+            pathname === l.url ||
+            (pathname === "/map" && l.url === "/explore") ||
+            (pathname === "/login" && l.url === "/profile")
           return (
             <li key={l.id}>
               <Link

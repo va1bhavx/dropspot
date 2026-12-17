@@ -1,5 +1,6 @@
 "use client"
 
+import { useIsHydrated } from "@/hooks/use-is-hydrated"
 import { useMapPlaces } from "@/hooks/use-map-places"
 import {
   closePlace,
@@ -9,7 +10,6 @@ import {
 import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
-import { useSyncExternalStore } from "react"
 import MapSkeleton from "./map-skeleton"
 
 const CityMap = dynamic(
@@ -20,19 +20,12 @@ const CityMap = dynamic(
   }
 )
 
-const noopSubscribe = () => () => {}
-
 export default function MapRender() {
   const pathname = usePathname()
   const { places, openedListId, detailsHref } = useMapPlaces()
   const selectedPlace = useSelectedPlace()
   const { resolvedTheme } = useTheme()
-  // False on the server and during hydration, so both render the same HTML
-  const isHydrated = useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false
-  )
+  const isHydrated = useIsHydrated()
 
   return (
     <main aria-label="Map" className="min-w-0 flex-1 bg-muted">

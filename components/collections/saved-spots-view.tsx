@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { SPOT_STATUSES } from "@/data/spot-statuses"
 import { setStatusFilter, type StatusFilter } from "@/hooks/use-collections"
 import type { Place } from "@/lib/places"
-import ExploreLink from "./explore-link"
+import ExploreLink from "@/components/places/explore-link"
 
 const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: "all", label: "All" },

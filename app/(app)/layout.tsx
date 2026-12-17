@@ -7,6 +7,7 @@ import MapSkeleton from "@/components/layout/map-skeleton"
 import AddToListModal from "@/components/collections/add-to-list-modal"
 import EditListModal from "@/components/collections/edit-list-modal"
 import NewListModal from "@/components/collections/new-list-modal"
+import ClearDataModal from "@/components/profile/clear-data-modal"
 import { Suspense } from "react"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -24,6 +25,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <NewListModal />
         <EditListModal />
         <AddToListModal />
+        <ClearDataModal />
       </Suspense>
     </div>
   )

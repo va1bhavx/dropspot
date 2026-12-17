@@ -1,27 +1,35 @@
+import { getPlaces } from "@/lib/places"
 import { usePathname, useSearchParams } from "next/navigation"
 import { useCollections } from "./use-collections"
 import { useExplore } from "./use-explore"
+import { useSavedSpots } from "./use-saved-spots"
 
 /**
- * Which pins the map shows: the user's own on Collections, and ours elsewhere.
- * Render the caller inside `<Suspense>`.
+ * Which pins the map shows: the user's own on Collections and Profile, and
+ * ours elsewhere. Render the caller inside `<Suspense>`.
  */
 export function useMapPlaces() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const explore = useExplore()
   const collections = useCollections()
+  const savedIds = Object.keys(useSavedSpots().statuses)
 
   // On phones, closing a panel leads to /map, which remembers where it came from
-  const isCollections =
-    pathname === "/collections" ||
-    (pathname === "/map" && searchParams.get("from") === "collections")
-  const detailsPage = isCollections ? "/collections" : "/explore"
+  const page = pathname === "/map" ? `/${searchParams.get("from")}` : pathname
+  const isCollections = page === "/collections"
+  const isProfile = page === "/profile"
+  const detailsPage = isCollections || isProfile ? "/collections" : "/explore"
+
+  let places = explore.places
   // Someone with nothing saved sees our picks instead of an empty map
-  const showsSavedSpots = isCollections && collections.savedCount > 0
+  if (savedIds.length > 0) {
+    if (isCollections) places = collections.places
+    if (isProfile) places = getPlaces(savedIds)
+  }
 
   return {
-    places: showsSavedSpots ? collections.places : explore.places,
+    places,
     openedListId: isCollections ? collections.openedList?.id : undefined,
     /** Where a pin's details can be read, if not on this page. */
     detailsHref: pathname === detailsPage ? undefined : detailsPage,

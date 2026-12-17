@@ -166,6 +166,8 @@ Never put private information in the URL.
 
 - Read them with `useSavedSpots()`, and change them only with the functions in `lib/saved-spots.ts`.
 - They are stored in the browser until login and the database exist. When those are ready, `lib/saved-spots.ts` is the file to change.
+- To keep anything else in the browser, use `createBrowserStore` from `lib/browser-store.ts`, as `lib/favourite-vibes.ts` does. Add it to `clear-data-modal.tsx` too, so "Clear my data" really clears everything.
+- Wait for `useIsHydrated()` before showing browser data on a page that doesn't read the URL. Otherwise it flashes as empty first.
 - A saved spot is always "Want to go" or "Visited". Lists contain only saved spots.
 - `hooks/use-map-places.ts` decides which pins the map shows on each page.
 
