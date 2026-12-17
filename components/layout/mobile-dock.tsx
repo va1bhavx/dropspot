@@ -1,6 +1,7 @@
 "use client"
 
 import { LeftNavLinks } from "@/data/left-nav-links"
+import { openUrlModal } from "@/hooks/use-url-modal"
 import { PlusFreeIcons } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
@@ -35,6 +36,8 @@ export default function MobileDock() {
           type="button"
           aria-label="Add a spot"
           title="Add a spot"
+          aria-haspopup="dialog"
+          onClick={() => openUrlModal("add-spot")}
           className={`grid size-14 place-items-center rounded-full ${pressable}`}
         >
           <HugeiconsIcon

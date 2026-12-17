@@ -1,8 +1,10 @@
+import AddSpotModal from "@/components/add-spot/add-spot-modal"
 import AppLeftSidebar from "@/components/layout/app-left-sidebar"
 
 import RoutePanel from "@/components/layout/route-panel"
 import MapRender from "@/components/layout/map-render"
 import { INITIAL_SPOTS } from "@/data/initial-pin"
+import { Suspense } from "react"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,6 +14,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <RoutePanel>{children}</RoutePanel>
         <MapRender initialSpots={INITIAL_SPOTS} />
       </div>
+      <Suspense>
+        <AddSpotModal />
+      </Suspense>
     </div>
   )
 }

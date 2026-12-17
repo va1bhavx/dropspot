@@ -1,6 +1,7 @@
 "use client"
 
 import { LeftNavLinks } from "@/data/left-nav-links"
+import { openUrlModal } from "@/hooks/use-url-modal"
 import { PlusFreeIcons, Share01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
@@ -31,9 +32,16 @@ export default function AppLeftSidebar() {
       </ul>
 
       <div className="border-t pt-4">
-        <div className="cursor-pointer rounded-lg bg-primary px-2 py-2">
+        <button
+          type="button"
+          aria-label="Add a spot"
+          title="Add a spot"
+          aria-haspopup="dialog"
+          onClick={() => openUrlModal("add-spot")}
+          className="rounded-lg bg-primary p-2 transition-colors hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
           <HugeiconsIcon icon={PlusFreeIcons} className="text-secondary" />
-        </div>
+        </button>
       </div>
 
       <div className="mt-auto border-t pt-3">

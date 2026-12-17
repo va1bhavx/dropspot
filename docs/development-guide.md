@@ -1,0 +1,240 @@
+# DropSpot development guide
+
+How code is written in this project. It applies to every developer and every AI tool.
+
+**The goal:** a developer who has never seen this project can open any file, understand it and change it safely, without AI help.
+
+What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md).
+
+## The main rules
+
+1. **Reuse before you build.** Look for an existing component, hook or helper first.
+2. **shadcn first.** If we need a new UI piece, check shadcn before writing our own.
+3. **One file, one job.** Don't put a whole feature in one file.
+4. **Shared things are dynamic. Feature things are simple.** Not every component needs to be reusable.
+5. **Clear beats clever.** Write the version that is easiest to read.
+6. **Build only what was asked.** No extra options, features or packages "for later".
+
+## Stack
+
+| Part | What we use |
+|---|---|
+| Framework | Next.js App Router, React, TypeScript |
+| UI | shadcn (`base-mira` style), built on **Base UI, not Radix** |
+| Styling | Tailwind CSS v4, theme colours in `app/globals.css` |
+| Icons | Hugeicons |
+| Map | MapLibre |
+| Packages | pnpm only |
+
+This Next.js version may differ from what you remember. Read the matching guide in `node_modules/next/dist/docs/` before using a Next.js feature.
+
+## Where files go
+
+| Folder | What belongs there | Example |
+|---|---|---|
+| `app/` | Routes and layouts. Keep pages thin: they put components together. | `app/(app)/explore/page.tsx` |
+| `components/ui/` | Components installed from shadcn | `dialog.tsx` |
+| `components/shared/` | Our own components used by more than one feature | `responsive-modal.tsx` |
+| `components/layout/` | The app frame: sidebar, dock, panels, map | `mobile-dock.tsx` |
+| `components/<feature>/` | Components for one feature | `components/add-spot/` |
+| `hooks/` | Reusable React hooks | `use-url-modal.ts` |
+| `lib/` | Plain functions with no React | `spot-link.ts` |
+| `lib/server/` | Backend logic, once we have it. Routes should only call it. | |
+| `data/` | Fixed lists and sample data | `left-nav-links.ts` |
+
+Create a folder only when you have a file to put in it.
+
+## Adding a UI component
+
+Follow these steps in order, and stop at the first one that works:
+
+1. **Look in `components/shared/` and `components/ui/`.** If it exists, use it.
+2. **Look in shadcn.** Search the [component list](https://ui.shadcn.com/docs/components), or run:
+
+   ```bash
+   pnpm dlx shadcn@latest view <name>
+   ```
+
+3. **Install it** if shadcn has it:
+
+   ```bash
+   pnpm dlx shadcn@latest add <name>
+   ```
+
+   Don't use `--overwrite` without checking what it would replace.
+
+4. **Build on top of it.** Our component wraps the shadcn one, as `ResponsiveModal` wraps `Dialog` and `Drawer`.
+5. **Write your own** only if shadcn has nothing suitable. Use Base UI or plain HTML elements before adding a new package.
+
+**Files in `components/ui/`:** avoid editing them. Pass `className` or wrap them instead. If an edit can't be avoided, keep it small and add a comment saying why.
+
+## Dynamic or simple?
+
+A dynamic component gets its content through props, so different pages can use it.
+
+| Situation | What to do |
+|---|---|
+| Used by two or more features | Make it dynamic, in `components/shared/` |
+| Clearly a general pattern, such as a modal, tabs or a file picker | Make it dynamic, in `components/shared/` |
+| Used in one place | Keep it simple, in its feature folder |
+| Looks similar to another, but does a different job | Keep them separate |
+
+Start simple, and move a component to `shared/` when a second feature needs it.
+
+**A good dynamic component**
+- takes data and callbacks through props, and knows nothing about the feature using it
+- has only the props that are needed now
+- uses `children` for flexible content
+- uses a list when it repeats the same thing
+
+```tsx
+// Good: works for any feature
+<TabView
+  label="How to add a spot"
+  tabs={tabs}
+  value={activeTab}
+  onValueChange={setActiveTab}
+/>
+
+// Bad: a shared component that knows about one feature
+<TabView showAddSpotTabs isInstagramEnabled />
+```
+
+If a component collects many `showX` or `isY` props, split it.
+
+## Splitting files
+
+Split a file when:
+- it does more than one job
+- a part of it has its own state
+- you have to scroll around to follow it
+- it passes about 200 lines (a reason to look, not a strict limit)
+
+Don't split so far that a reader must open five files to understand one button.
+
+**The add-spot feature is our example to follow:**
+
+| File | Its one job |
+|---|---|
+| `components/add-spot/add-spot-modal.tsx` | Joins the pieces and holds the state |
+| `components/add-spot/paste-link-form.tsx` | The link form |
+| `components/add-spot/drop-screenshot-form.tsx` | The screenshot form |
+| `components/shared/responsive-modal.tsx` | Dialog or bottom sheet |
+| `components/shared/tab-view.tsx` | Tabs from a list |
+| `components/shared/image-dropzone.tsx` | Picking an image |
+| `hooks/use-url-modal.ts` | Modal state in the URL |
+| `lib/spot-link.ts` | Checking a link |
+
+## Modals and sheets
+
+Every modal or sheet must:
+- use `ResponsiveModal`, which shows a dialog on big screens and a bottom sheet on phones
+- keep its open state in the URL, so a refresh doesn't close it
+- render in a portal, which shadcn's `Dialog` and `Drawer` already do
+
+**To add one:**
+
+1. Add its name to `ModalId` in `hooks/use-url-modal.ts`.
+2. Build it in its feature folder:
+
+   ```tsx
+   "use client"
+
+   import ResponsiveModal from "@/components/shared/responsive-modal"
+   import { useUrlModal } from "@/hooks/use-url-modal"
+
+   export default function NewListModal() {
+     const { isOpen, close } = useUrlModal("new-list")
+
+     return (
+       <ResponsiveModal open={isOpen} onClose={close} title="New list">
+         <NewListForm />
+       </ResponsiveModal>
+     )
+   }
+   ```
+
+3. Place it in `app/(app)/layout.tsx`, inside `<Suspense>`.
+4. Open it from any button with `openUrlModal("new-list")`.
+
+Never put private information in the URL.
+
+## Writing readable code
+
+**Names**
+- Files: `kebab-case.tsx`
+- Components and types: `PascalCase`
+- Functions and variables: `camelCase`
+- Hooks start with `use`, true/false values with `is` or `has`, and callback props with `on`
+- Use full words: `screenshot`, not `ss`
+
+**TypeScript**
+- Describe props with an `interface` named `<Component>Props`.
+- Don't use `any`.
+- Import with `@/`. Use `./` only for files in the same folder.
+
+**Components**
+- Use Server Components by default. Add `"use client"` only for state, effects, browser features or event handlers.
+- Keep state in the lowest component that needs it.
+- Don't use an effect for something you can calculate while rendering.
+- Our components use `export default`. Keep the named exports in shadcn files.
+
+**Comments**
+- Explain **why**, not what. Most code needs none.
+- Add a one-line description above shared components and hooks.
+
+## Styling
+
+- Use theme colours such as `bg-sidebar`, `text-muted-foreground` and `border-input`. Avoid fixed colours such as `bg-gray-100`.
+- Check every screen in both light and dark mode.
+- Write mobile styles first, then add `md:` for bigger screens. `md` (48rem) is where the layout changes.
+- Join conditional classes with `cn` from `@/lib/utils`.
+
+## Every screen must handle
+
+- **Phone and desktop**
+- **Keyboard use:** real `<button>` and `<a>` elements, with visible focus
+- **Screen readers:** a label on every input and on every icon-only button
+- **Loading, empty and error states:** errors say what to do next
+- **Unfinished work:** never show fake success. Say it isn't connected yet, and leave a `TODO`.
+
+## Safety
+
+- Check user input in the browser for convenience, and **again on the server** for safety.
+- Never put user or AI text into `innerHTML`. The map pins do this today with fixed sample data, so change that before real data is used.
+- Keep secrets in environment variables, and never in code or in a `NEXT_PUBLIC_` variable.
+
+## Before you finish
+
+Run:
+
+```bash
+pnpm typecheck
+```
+
+```bash
+pnpm lint
+```
+
+```bash
+pnpm build
+```
+
+Then check:
+- [ ] I looked for an existing or shadcn component first
+- [ ] Each file has one job
+- [ ] Shared components know nothing about one feature
+- [ ] It works on phone and desktop, in light and dark mode
+- [ ] Refresh and Back behave correctly
+- [ ] I added no unused code or packages
+- [ ] A new developer could follow this without help
+
+## Extra rules for AI tools
+
+- Read this file and the code around your change before writing anything.
+- Follow the patterns already here, even if you would normally do it differently.
+- Change only what the task needs. Don't reformat or rewrite other code.
+- Ask when a choice changes how the product works. Decide small details yourself.
+- Say clearly what you tested, what you didn't and what isn't connected yet.
+- Don't commit or push unless asked.
+- If a change makes this guide wrong, update the guide too.
