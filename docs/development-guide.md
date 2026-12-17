@@ -36,6 +36,7 @@ This Next.js version may differ from what you remember. Read the matching guide 
 | `components/ui/` | Components installed from shadcn | `dialog.tsx` |
 | `components/shared/` | Our own components used by more than one feature | `responsive-modal.tsx` |
 | `components/layout/` | The app frame: sidebar, dock, panels, map | `mobile-dock.tsx` |
+| `components/places/` | Place list, details and save buttons, used by Explore, Collections and the map | `place-list.tsx` |
 | `components/<feature>/` | Components for one feature | `components/add-spot/` |
 | `hooks/` | Reusable React hooks | `use-url-modal.ts` |
 | `lib/` | Plain functions with no React | `spot-link.ts` |
@@ -157,9 +158,16 @@ Every modal or sheet must:
 3. Place it in `app/(app)/layout.tsx`, inside `<Suspense>`.
 4. Open it from any button with `openUrlModal("new-list")`.
 
-Filters and the open place on Explore are kept in the URL too, through `hooks/use-explore.ts`. Both hooks change the URL with the helpers in `lib/url-state.ts`.
+Filters, the open place and the open list are kept in the URL too, through `use-explore.ts`, `use-selected-place.ts` and `use-collections.ts` in `hooks/`. They all change the URL with the helpers in `lib/url-state.ts`.
 
 Never put private information in the URL.
+
+## Saved spots and lists
+
+- Read them with `useSavedSpots()`, and change them only with the functions in `lib/saved-spots.ts`.
+- They are stored in the browser until login and the database exist. When those are ready, `lib/saved-spots.ts` is the file to change.
+- A saved spot is always "Want to go" or "Visited". Lists contain only saved spots.
+- `hooks/use-map-places.ts` decides which pins the map shows on each page.
 
 ## Writing readable code
 

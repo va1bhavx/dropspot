@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
+import { openUrlModal } from "@/hooks/use-url-modal"
 import {
   formatPrice,
   getGoogleMapsUrl,
@@ -11,8 +12,13 @@ import {
   type Place,
 } from "@/lib/places"
 import { cn } from "@/lib/utils"
-import { ArrowLeft01Icon, MapsIcon } from "@hugeicons/core-free-icons"
+import {
+  ArrowLeft01Icon,
+  MapsIcon,
+  PlusFreeIcons,
+} from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import SpotStatusToggle from "./spot-status-toggle"
 
 interface PlaceDetailsProps {
   place: Place
@@ -39,7 +45,7 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
     <article className="flex h-full flex-col gap-3 text-sm">
       <Button variant="ghost" size="lg" onClick={onBack} className="self-start">
         <HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden="true" />
-        Back to places
+        Back
       </Button>
 
       <ScrollArea className="min-h-0 flex-1 **:data-[slot=scroll-area-scrollbar]:hidden">
@@ -62,15 +68,23 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
           </header>
 
           <div className="flex flex-wrap gap-1.5">
-            {place.featured && <Badge>Featured</Badge>}
-            {place.saved && (
-              <Badge>{place.visited ? "Visited" : "Saved"}</Badge>
-            )}
             {place.vibes.map((vibe) => (
               <Badge key={vibe} variant="outline">
                 {getVibeLabel(vibe)}
               </Badge>
             ))}
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <SpotStatusToggle place={place} hasLabels />
+            <Button
+              variant="outline"
+              onClick={() => openUrlModal("add-to-list")}
+              className="h-10 text-sm"
+            >
+              <HugeiconsIcon icon={PlusFreeIcons} aria-hidden="true" />
+              Add to list
+            </Button>
           </div>
 
           <p>{place.description}</p>

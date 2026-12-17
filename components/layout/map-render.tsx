@@ -1,6 +1,11 @@
 "use client"
 
-import { closePlace, openPlace, useExplore } from "@/hooks/use-explore"
+import { useMapPlaces } from "@/hooks/use-map-places"
+import {
+  closePlace,
+  openPlace,
+  useSelectedPlace,
+} from "@/hooks/use-selected-place"
 import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
@@ -17,7 +22,8 @@ const noopSubscribe = () => () => {}
 
 export default function MapRender() {
   const pathname = usePathname()
-  const { places, selectedPlace } = useExplore()
+  const { places, openedListId, detailsHref } = useMapPlaces()
+  const selectedPlace = useSelectedPlace()
   const { resolvedTheme } = useTheme()
   // False on the server and during hydration, so both render the same HTML
   const isHydrated = useSyncExternalStore(
@@ -36,7 +42,8 @@ export default function MapRender() {
           onClosePlace={closePlace}
           isDark={resolvedTheme === "dark"}
           isPanelOpen={pathname !== "/map"}
-          showDetailsLink={pathname !== "/explore"}
+          detailsHref={detailsHref}
+          openedListId={openedListId}
         />
       )}
     </main>

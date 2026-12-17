@@ -1,9 +1,5 @@
-import mockData from "@/data/mock-places.json"
-import {
-  VIBE_FILTERS,
-  type SourceFilter,
-  type VibeFilter,
-} from "@/data/place-filters"
+import mockPlaces from "@/data/mock-places.json"
+import { VIBE_FILTERS, type VibeFilter } from "@/data/place-filters"
 
 export interface Place {
   id: string
@@ -19,28 +15,15 @@ export interface Place {
   mustTry: string[]
   bestTime: string
   tip: string
-  featured: boolean
-  saved: boolean
-  visited: boolean
 }
 
 export interface PlaceFilters {
   search: string
   vibe: VibeFilter
-  source: SourceFilter
 }
 
-// TODO: load places and the user's saved spots from the database
-const PLACES: Place[] = mockData.places.map((place) => {
-  const savedSpot = mockData.savedSpots.find(
-    (spot) => spot.placeId === place.id
-  )
-  return {
-    ...place,
-    saved: savedSpot !== undefined,
-    visited: savedSpot?.visited ?? false,
-  }
-})
+// Our own picks, shown on Explore. TODO: load them from the database
+const PLACES: Place[] = mockPlaces
 
 /** Ignores case and accents, so "concu" finds "Conçu". */
 function normalize(text: string) {
@@ -58,15 +41,19 @@ export function getPlace(id: string | null): Place | null {
   return PLACES.find((place) => place.id === id) ?? null
 }
 
-export function filterPlaces({ search, vibe, source }: PlaceFilters): Place[] {
+/** Keeps the order of the ids and skips any that no longer exist. */
+export function getPlaces(ids: string[]): Place[] {
+  return ids.map(getPlace).filter((place) => place !== null)
+}
+
+export function filterPlaces({ search, vibe }: PlaceFilters): Place[] {
   const searchText = normalize(search.trim())
 
   return PLACES.filter((place) => {
     const matchesVibe = vibe === "all" || place.vibes.includes(vibe)
-    const matchesSource = source === "all" || place[source]
     const searchable = [place.name, place.area, place.type, ...place.mustTry]
     const matchesSearch = normalize(searchable.join(" ")).includes(searchText)
-    return matchesVibe && matchesSource && matchesSearch
+    return matchesVibe && matchesSearch
   })
 }
 

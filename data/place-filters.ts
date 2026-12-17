@@ -10,11 +10,4 @@ export const VIBE_FILTERS = [
   { value: "heritage", label: "Heritage" },
 ] as const
 
-export const SOURCE_FILTERS = [
-  { value: "all", label: "All places" },
-  { value: "featured", label: "Featured" },
-  { value: "saved", label: "Saved" },
-] as const
-
 export type VibeFilter = (typeof VIBE_FILTERS)[number]["value"]
-export type SourceFilter = (typeof SOURCE_FILTERS)[number]["value"]

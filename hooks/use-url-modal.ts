@@ -3,7 +3,7 @@ import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 
 /** Add an id here for every modal or sheet that should survive a refresh. */
-export type ModalId = "add-spot"
+export type ModalId = "add-spot" | "new-list" | "edit-list" | "add-to-list"
 
 const MODAL_PARAM = "modal"
 const TAB_PARAM = "tab"

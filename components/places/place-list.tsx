@@ -1,0 +1,50 @@
+"use client"
+
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item"
+import { openPlace } from "@/hooks/use-selected-place"
+import { formatPrice, type Place } from "@/lib/places"
+import SpotStatusToggle from "./spot-status-toggle"
+
+interface PlaceListProps {
+  places: Place[]
+}
+
+export default function PlaceList({ places }: PlaceListProps) {
+  return (
+    <ItemGroup className="gap-1">
+      {places.map((place) => (
+        <Item
+          key={place.id}
+          role="listitem"
+          className="flex-nowrap gap-1 p-0 pr-1 hover:bg-muted"
+        >
+          <button
+            type="button"
+            onClick={() => openPlace(place.id)}
+            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-2 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          >
+            <ItemMedia className="size-10 rounded-lg bg-muted text-lg">
+              {place.emoji}
+            </ItemMedia>
+            <ItemContent className="min-w-0">
+              <ItemTitle className="block max-w-full truncate text-sm">
+                {place.name}
+              </ItemTitle>
+              <ItemDescription className="line-clamp-1">
+                {place.area} · {place.type} · {formatPrice(place.priceLevel)}
+              </ItemDescription>
+            </ItemContent>
+          </button>
+          <SpotStatusToggle place={place} />
+        </Item>
+      ))}
+    </ItemGroup>
+  )
+}

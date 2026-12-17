@@ -3,6 +3,9 @@ import AppLeftSidebar from "@/components/layout/app-left-sidebar"
 
 import RoutePanel from "@/components/layout/route-panel"
 import MapRender from "@/components/layout/map-render"
+import AddToListModal from "@/components/collections/add-to-list-modal"
+import EditListModal from "@/components/collections/edit-list-modal"
+import NewListModal from "@/components/collections/new-list-modal"
 import { Suspense } from "react"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +20,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
       <Suspense>
         <AddSpotModal />
+        <NewListModal />
+        <EditListModal />
+        <AddToListModal />
       </Suspense>
     </div>
   )

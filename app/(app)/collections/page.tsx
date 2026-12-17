@@ -1,3 +1,10 @@
+import CollectionsContent from "@/components/collections/collections-content"
+import { Suspense } from "react"
+
 export default function CollectionsPage() {
-  return <h1 className="text-base font-medium">Collections</h1>
+  return (
+    <Suspense>
+      <CollectionsContent />
+    </Suspense>
+  )
 }

@@ -5,7 +5,7 @@ import PlaceMapCard from "@/components/map/place-map-card"
 import PlacePin from "@/components/map/place-pin"
 import type { Place } from "@/lib/places"
 import * as maplibregl from "maplibre-gl"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { Button } from "../ui/button"
 import MapBrand from "./map-brand"
 
@@ -17,7 +17,8 @@ interface CityMapProps {
   isDark: boolean
   /** On phones the page panel covers the lower part of the map. */
   isPanelOpen: boolean
-  showDetailsLink: boolean
+  detailsHref?: string
+  openedListId?: string
   initialCenter?: [number, number] // [lng, lat]
   initialZoom?: number
 }
@@ -39,7 +40,8 @@ export function CityMap({
   onClosePlace,
   isDark,
   isPanelOpen,
-  showDetailsLink,
+  detailsHref,
+  openedListId,
   initialCenter = HYDERABAD_CENTER,
   initialZoom = 12.2,
 }: CityMapProps) {
@@ -107,6 +109,32 @@ export function CityMap({
     })
   }, [readyMap, selectedPlace, isPanelOpen])
 
+  // 4. Show every pin when a list is opened
+  const fitPlaces = useEffectEvent((map: maplibregl.Map) => {
+    if (places.length === 0 || selectedPlace) return
+
+    const bounds = new maplibregl.LngLatBounds()
+    places.forEach((place) => bounds.extend([place.lng, place.lat]))
+
+    const height = map.getContainer().clientHeight
+    const isPhone = window.matchMedia("(width < 48rem)").matches
+    const isCovered = isPhone && isPanelOpen
+    map.fitBounds(bounds, {
+      padding: {
+        top: isCovered ? 60 : 80,
+        bottom: isCovered ? height * (1 - PHONE_VISIBLE_AREA) + 12 : 120,
+        left: 80,
+        right: 80,
+      },
+      maxZoom: 15,
+      duration: 900,
+    })
+  })
+
+  useEffect(() => {
+    if (readyMap && openedListId) fitPlaces(readyMap)
+  }, [readyMap, openedListId, isPanelOpen])
+
   const handleRecenter = () => {
     mapRef.current?.flyTo({
       center: initialCenter,
@@ -142,7 +170,7 @@ export function CityMap({
         >
           <PlaceMapCard
             place={selectedPlace}
-            showDetailsLink={showDetailsLink}
+            detailsHref={detailsHref}
             onClose={onClosePlace}
           />
         </MapMarker>

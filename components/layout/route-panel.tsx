@@ -42,7 +42,7 @@ export default function RoutePanel({
         <div className="flex shrink-0 justify-center pt-1 md:hidden">
           <LinkKeepingParams
             ref={closeLink}
-            href="/map"
+            href={`/map?from=${pathname.slice(1)}`}
             replace
             aria-label="Back to map"
             title="Back to map"

@@ -15,14 +15,14 @@ import { HugeiconsIcon } from "@hugeicons/react"
 
 interface PlaceMapCardProps {
   place: Place
-  showDetailsLink: boolean
+  detailsHref?: string
   onClose: () => void
 }
 
 /** The larger card that replaces a place's pin when it is selected. */
 export default function PlaceMapCard({
   place,
-  showDetailsLink,
+  detailsHref,
   onClose,
 }: PlaceMapCardProps) {
   return (
@@ -61,9 +61,9 @@ export default function PlaceMapCard({
               {getVibeLabel(vibe)}
             </Badge>
           ))}
-          {showDetailsLink && (
+          {detailsHref && (
             <LinkKeepingParams
-              href="/explore"
+              href={detailsHref}
               className={buttonVariants({
                 variant: "link",
                 size: "sm",
