@@ -1,4 +1,5 @@
 import AddSpotModal from "@/components/add-spot/add-spot-modal"
+import AccountSync from "@/components/layout/account-sync"
 import AppLeftSidebar from "@/components/layout/app-left-sidebar"
 
 import RoutePanel from "@/components/layout/route-panel"
@@ -20,6 +21,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <MapRender />
         </Suspense>
       </div>
+      <AccountSync />
       <Suspense>
         <AddSpotModal />
         <NewListModal />

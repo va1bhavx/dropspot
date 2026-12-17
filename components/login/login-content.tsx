@@ -1,18 +1,35 @@
 "use client"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
-import { ArrowLeft01Icon, GoogleIcon } from "@hugeicons/core-free-icons"
+import { authClient } from "@/lib/auth-client"
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
-import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+import EmailForm from "./email-form"
 import EmailCodeForm from "./email-code-form"
+import GoogleLoginButton from "./google-login-button"
 
 export default function LoginContent() {
-  const [showNotice, setShowNotice] = useState(false)
+  const router = useRouter()
+  const { data: session } = authClient.useSession()
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null)
 
-  // TODO: start Google sign-in or send the email code once Neon Auth is connected
-  const handleLogin = () => setShowNotice(true)
+  // Runs after a correct code, and when someone already logged in opens this page
+  useEffect(() => {
+    if (session) router.replace("/profile")
+  }, [session, router])
+
+  if (codeSentTo) {
+    return (
+      <EmailCodeForm
+        email={codeSentTo}
+        onChangeEmail={() => setCodeSentTo(null)}
+      />
+    )
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -35,10 +52,7 @@ export default function LoginContent() {
         </p>
       </header>
 
-      <Button variant="outline" className="h-10 text-sm" onClick={handleLogin}>
-        <HugeiconsIcon icon={GoogleIcon} aria-hidden="true" />
-        Continue with Google
-      </Button>
+      <GoogleLoginButton />
 
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <Separator className="flex-1" />
@@ -46,13 +60,14 @@ export default function LoginContent() {
         <Separator className="flex-1" />
       </div>
 
-      <EmailCodeForm onSubmit={handleLogin} />
+      <EmailForm onCodeSent={setCodeSentTo} />
 
-      {/* Always present, so screen readers announce the text when it appears */}
-      <p role="status" className="text-center text-sm text-muted-foreground">
-        {showNotice &&
-          "Login isn't connected yet. Your spots are still saved on this device."}
-      </p>
+      <Link
+        href="/privacy"
+        className="self-center text-xs text-muted-foreground underline underline-offset-4"
+      >
+        Privacy policy
+      </Link>
     </div>
   )
 }

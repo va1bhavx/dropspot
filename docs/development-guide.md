@@ -24,6 +24,8 @@ What we're building is in [user-flow.md](user-flow.md). Backend plans are in [te
 | Styling | Tailwind CSS v4, theme colours in `app/globals.css` |
 | Icons | Hugeicons |
 | Map | MapLibre |
+| Login | Neon Auth: Google or an email code |
+| Database | Neon Postgres, with Drizzle |
 | Packages | pnpm only |
 
 This Next.js version may differ from what you remember. Read the matching guide in `node_modules/next/dist/docs/` before using a Next.js feature.
@@ -40,7 +42,7 @@ This Next.js version may differ from what you remember. Read the matching guide 
 | `components/<feature>/` | Components for one feature | `components/add-spot/` |
 | `hooks/` | Reusable React hooks | `use-url-modal.ts` |
 | `lib/` | Plain functions with no React | `spot-link.ts` |
-| `lib/server/` | Backend logic, once we have it. Routes should only call it. | |
+| `lib/server/` | Backend logic. Routes should only call it. | `auth.ts` |
 | `data/` | Fixed lists and sample data | `left-nav-links.ts` |
 
 Create a folder only when you have a file to put in it.
@@ -165,11 +167,31 @@ Never put private information in the URL.
 ## Saved spots and lists
 
 - Read them with `useSavedSpots()`, and change them only with the functions in `lib/saved-spots.ts`.
-- They are stored in the browser until login and the database exist. When those are ready, `lib/saved-spots.ts` is the file to change.
-- To keep anything else in the browser, use `createBrowserStore` from `lib/browser-store.ts`, as `lib/favourite-vibes.ts` does. Add it to `clear-data-modal.tsx` too, so "Clear my data" really clears everything.
+- A guest's spots live only in the browser. When someone logs in, `lib/account-sync.ts` adds them to the account, and from then on every change is also sent to the server.
+- To add a new kind of change:
+  1. Describe it in `lib/server/account-changes.ts`, which refuses anything else.
+  2. Handle it in `lib/server/account-data.ts`.
+  3. Change the browser's copy, then call `saveToAccount()`, as `lib/saved-spots.ts` does.
+- To keep anything else in the browser, use `createBrowserStore` from `lib/browser-store.ts`. If it belongs to the user, add it to `lib/local-data.ts`, so logging out and "Clear my data" remove it too.
 - Wait for `useIsHydrated()` before showing browser data on a page that doesn't read the URL. Otherwise it flashes as empty first.
 - A saved spot is always "Want to go" or "Visited". Lists contain only saved spots.
 - `hooks/use-map-places.ts` decides which pins the map shows on each page.
+
+## Login
+
+- In the browser, `authClient.useSession()` from `lib/auth-client.ts` says who is logged in. It's only for choosing what to show.
+- On the server, `auth.getSession()` from `lib/server/auth.ts` says who is asking. Check it in every route that reads or changes someone's data.
+- Wrap login requests in `didAuthSucceed()`, because Neon Auth throws when one fails.
+- People can use DropSpot without logging in, so every page must work for guests.
+- Keys live in `.env.local`. Get them with `neon link`, then add your own `NEON_AUTH_COOKIE_SECRET` (32 characters or more).
+- Keep `@neondatabase/auth` at an exact version while it's in beta, and test login after updating it.
+
+## Database
+
+- The tables are in `lib/server/db/schema.ts`. Only files in `lib/server/` may use the database.
+- Take the user's id from the session, never from the request, and use it in every query.
+- To change a table, edit the schema, then run `pnpm db:generate`. Read the new SQL file in `drizzle/` before you run `pnpm db:migrate`, because that changes the real database.
+- Commit the `drizzle/` folder. Never edit a file in it that has already been run.
 
 ## Writing readable code
 
@@ -207,13 +229,14 @@ Never put private information in the URL.
 - **Phone and desktop**
 - **Keyboard use:** real `<button>` and `<a>` elements, with visible focus
 - **Screen readers:** a label on every input and on every icon-only button
-- **Loading, empty and error states:** errors say what to do next. Every page has a `loading.tsx` with a skeleton that matches its layout, so update both together.
+- **Loading, empty and error states:** errors say what to do next. Every page in `app/(app)/` has a `loading.tsx` with a skeleton that matches its layout, so update both together.
 - **Unfinished work:** never show fake success. Say it isn't connected yet, and leave a `TODO`.
 
 ## Safety
 
 - Check user input in the browser for convenience, and **again on the server** for safety.
 - Never put user or AI text into `innerHTML`. Map pins and cards are React components placed with `MapMarker`, so keep them that way.
+- When we store something new about people, or send it to another company, update `app/privacy/page.tsx` in the same change.
 - Keep secrets in environment variables, and never in code or in a `NEXT_PUBLIC_` variable.
 
 ## Before you finish

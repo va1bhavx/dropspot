@@ -3,18 +3,21 @@
 import ResponsiveModal from "@/components/shared/responsive-modal"
 import { Button } from "@/components/ui/button"
 import { useUrlModal } from "@/hooks/use-url-modal"
-import { favouriteVibesStore } from "@/lib/favourite-vibes"
-import { clearSavedSpots } from "@/lib/saved-spots"
+import { saveToAccount } from "@/lib/account-sync"
+import { authClient } from "@/lib/auth-client"
+import { clearLocalData } from "@/lib/local-data"
 import { toast } from "sonner"
 
 export default function ClearDataModal() {
   const { isOpen, close } = useUrlModal("clear-data")
+  const { data: session } = authClient.useSession()
+  const source = session ? "your account" : "this device"
 
   const handleClear = () => {
-    clearSavedSpots()
-    favouriteVibesStore.set(favouriteVibesStore.emptyValue)
+    clearLocalData()
+    saveToAccount({ type: "clear" })
     close()
-    toast("Your data was removed from this device")
+    toast(`Your data was removed from ${source}`)
   }
 
   return (
@@ -22,7 +25,7 @@ export default function ClearDataModal() {
       open={isOpen}
       onClose={close}
       title="Clear my data?"
-      description="This removes all your spots, lists and favourite vibes from this device. You can't undo it."
+      description={`This removes all your spots, lists and favourite vibes from ${source}. You can't undo it.`}
     >
       <div className="flex gap-2">
         <Button

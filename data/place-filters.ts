@@ -13,3 +13,5 @@ export const VIBE_FILTERS = [
 export type VibeFilter = (typeof VIBE_FILTERS)[number]["value"]
 
 export const VIBES = VIBE_FILTERS.filter((filter) => filter.value !== "all")
+
+export const MAX_FAVOURITE_VIBES = 3

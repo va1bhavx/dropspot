@@ -1,47 +1,11 @@
-import { SPOT_STATUSES, type SpotStatus } from "@/data/spot-statuses"
-import { createBrowserStore } from "./browser-store"
-
-export interface SpotList {
-  id: string
-  name: string
-  placeIds: string[]
-}
-
-export interface SavedSpots {
-  /** Every saved place and its status. A place without one isn't saved. */
-  statuses: Record<string, SpotStatus>
-  lists: SpotList[]
-}
-
-function isSavedSpots(data: unknown): data is SavedSpots {
-  if (typeof data !== "object" || data === null) return false
-  const { statuses, lists } = data as Partial<SavedSpots>
-  return (
-    typeof statuses === "object" &&
-    statuses !== null &&
-    Object.values(statuses).every((status) =>
-      SPOT_STATUSES.some((item) => item.value === status)
-    ) &&
-    Array.isArray(lists) &&
-    lists.every(
-      (list) =>
-        typeof list?.id === "string" &&
-        typeof list.name === "string" &&
-        Array.isArray(list.placeIds)
-    )
-  )
-}
-
-// TODO: save to the user's account once login and the database exist
-export const savedSpotsStore = createBrowserStore<SavedSpots>(
-  "dropspot-saved-spots",
-  { statuses: {}, lists: [] },
-  isSavedSpots
-)
+import type { SpotStatus } from "@/data/spot-statuses"
+import { saveToAccount } from "./account-sync"
+import { savedSpotsStore } from "./local-data"
 
 export function saveSpot(placeId: string, status: SpotStatus) {
   const { statuses, lists } = savedSpotsStore.get()
   savedSpotsStore.set({ statuses: { ...statuses, [placeId]: status }, lists })
+  saveToAccount({ type: "save-spot", placeId, status })
 }
 
 /** Removes a spot everywhere, and returns a function that puts it back. */
@@ -59,6 +23,7 @@ export function removeSpot(placeId: string) {
       placeIds: list.placeIds.filter((id) => id !== placeId),
     })),
   })
+  saveToAccount({ type: "remove-spot", placeId })
 
   return () => {
     saveSpot(placeId, oldStatus)
@@ -74,13 +39,16 @@ export function setSpotInList(
 ) {
   const { statuses, lists } = savedSpotsStore.get()
   savedSpotsStore.set({
-    statuses: isInList ? { [placeId]: "want-to-go", ...statuses } : statuses,
+    statuses: isInList
+      ? { ...statuses, [placeId]: statuses[placeId] ?? "want-to-go" }
+      : statuses,
     lists: lists.map((list) => {
       if (list.id !== listId) return list
       const otherIds = list.placeIds.filter((id) => id !== placeId)
       return { ...list, placeIds: isInList ? [...otherIds, placeId] : otherIds }
     }),
   })
+  saveToAccount({ type: "set-spot-in-list", listId, placeId, isInList })
 }
 
 /** Returns the new list's id. */
@@ -92,6 +60,7 @@ export function createList(name: string) {
     statuses,
     lists: [...lists, { id, name, placeIds: [] }],
   })
+  saveToAccount({ type: "create-list", listId: id, name })
   return id
 }
 
@@ -101,6 +70,7 @@ export function renameList(listId: string, name: string) {
     statuses,
     lists: lists.map((list) => (list.id === listId ? { ...list, name } : list)),
   })
+  saveToAccount({ type: "rename-list", listId, name })
 }
 
 /** Deletes only the list. Its spots stay saved. */
@@ -110,10 +80,7 @@ export function deleteList(listId: string) {
     statuses,
     lists: lists.filter((list) => list.id !== listId),
   })
-}
-
-export function clearSavedSpots() {
-  savedSpotsStore.set(savedSpotsStore.emptyValue)
+  saveToAccount({ type: "delete-list", listId })
 }
 
 export function formatSpotCount(count: number) {

@@ -1,4 +1,4 @@
-import { savedSpotsStore } from "@/lib/saved-spots"
+import { savedSpotsStore } from "@/lib/local-data"
 import { useSyncExternalStore } from "react"
 
 /** The user's saved spots and lists. Change them with `lib/saved-spots.ts`. */

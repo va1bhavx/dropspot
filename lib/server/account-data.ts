@@ -1,0 +1,143 @@
+import type { AccountData } from "@/lib/local-data"
+import { and, asc, eq } from "drizzle-orm"
+import type { AccountChange } from "./account-changes"
+import { addGuestData } from "./add-guest-data"
+import { db } from "./db"
+import { collections, collectionSpots, profiles, spots } from "./db/schema"
+
+/** Everything one person saved. */
+export async function getAccountData(userId: string): Promise<AccountData> {
+  const [profileRows, spotRows, listRows, listSpotRows] = await db.batch([
+    db.select().from(profiles).where(eq(profiles.userId, userId)),
+    db
+      .select()
+      .from(spots)
+      .where(eq(spots.userId, userId))
+      .orderBy(asc(spots.position)),
+    db
+      .select()
+      .from(collections)
+      .where(eq(collections.userId, userId))
+      .orderBy(asc(collections.position)),
+    db
+      .select()
+      .from(collectionSpots)
+      .where(eq(collectionSpots.userId, userId))
+      .orderBy(asc(collectionSpots.position)),
+  ])
+
+  return {
+    statuses: Object.fromEntries(
+      spotRows.map((spot) => [spot.placeId, spot.status])
+    ),
+    lists: listRows.map(({ id, name }) => ({
+      id,
+      name,
+      placeIds: listSpotRows
+        .filter((row) => row.collectionId === id)
+        .map((row) => row.placeId),
+    })),
+    favouriteVibes: profileRows[0]?.favouriteVibes ?? [],
+  }
+}
+
+/**
+ * Makes one change to one person's data. `userId` must come from the session,
+ * never from the request. Repeating a change is safe.
+ */
+export async function changeAccountData(userId: string, change: AccountChange) {
+  // Spots and lists need a profile row to belong to
+  const addProfile = db
+    .insert(profiles)
+    .values({ userId })
+    .onConflictDoNothing()
+
+  switch (change.type) {
+    case "save-spot": {
+      const { placeId, status } = change
+      return db.batch([
+        addProfile,
+        db
+          .insert(spots)
+          .values({ userId, placeId, status })
+          .onConflictDoUpdate({
+            target: [spots.userId, spots.placeId],
+            set: { status },
+          }),
+      ])
+    }
+
+    case "remove-spot":
+      return db
+        .delete(spots)
+        .where(and(eq(spots.userId, userId), eq(spots.placeId, change.placeId)))
+
+    case "set-spot-in-list": {
+      const { listId, placeId, isInList } = change
+      if (!isInList) {
+        return db
+          .delete(collectionSpots)
+          .where(
+            and(
+              eq(collectionSpots.userId, userId),
+              eq(collectionSpots.collectionId, listId),
+              eq(collectionSpots.placeId, placeId)
+            )
+          )
+      }
+      return db.batch([
+        addProfile,
+        db
+          .insert(spots)
+          .values({ userId, placeId, status: "want-to-go" })
+          .onConflictDoNothing(),
+        db
+          .insert(collectionSpots)
+          .values({ userId, collectionId: listId, placeId })
+          .onConflictDoNothing(),
+      ])
+    }
+
+    case "create-list":
+      return db.batch([
+        addProfile,
+        db
+          .insert(collections)
+          .values({ userId, id: change.listId, name: change.name })
+          .onConflictDoNothing(),
+      ])
+
+    case "rename-list":
+      return db
+        .update(collections)
+        .set({ name: change.name })
+        .where(
+          and(eq(collections.userId, userId), eq(collections.id, change.listId))
+        )
+
+    case "delete-list":
+      return db
+        .delete(collections)
+        .where(
+          and(eq(collections.userId, userId), eq(collections.id, change.listId))
+        )
+
+    case "set-favourite-vibes": {
+      const { favouriteVibes } = change
+      return db
+        .insert(profiles)
+        .values({ userId, favouriteVibes })
+        .onConflictDoUpdate({
+          target: profiles.userId,
+          set: { favouriteVibes },
+        })
+    }
+
+    case "clear":
+      // The database also deletes the spots and lists that belong to it
+      return db.delete(profiles).where(eq(profiles.userId, userId))
+
+    case "add-guest-data":
+      return addGuestData(userId, change, await getAccountData(userId))
+  }
+}

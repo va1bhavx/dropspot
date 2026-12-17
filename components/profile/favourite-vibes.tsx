@@ -1,8 +1,8 @@
 "use client"
 
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { VIBES } from "@/data/place-filters"
-import { favouriteVibesStore, MAX_FAVOURITE_VIBES } from "@/lib/favourite-vibes"
+import { MAX_FAVOURITE_VIBES, VIBES } from "@/data/place-filters"
+import { setFavouriteVibes } from "@/lib/favourite-vibes"
 import ProfileSection from "./profile-section"
 
 interface FavouriteVibesProps {
@@ -23,7 +23,7 @@ export default function FavouriteVibes({
         multiple
         aria-label="Favourite vibes"
         value={favouriteVibes}
-        onValueChange={favouriteVibesStore.set}
+        onValueChange={setFavouriteVibes}
         className="w-full flex-wrap"
       >
         {VIBES.map(({ value, label }) => (

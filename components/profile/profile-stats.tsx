@@ -1,6 +1,6 @@
 import ExploreLink from "@/components/places/explore-link"
 import { Item } from "@/components/ui/item"
-import type { SavedSpots } from "@/lib/saved-spots"
+import type { SavedSpots } from "@/lib/local-data"
 import Link from "next/link"
 
 interface ProfileStatsProps {

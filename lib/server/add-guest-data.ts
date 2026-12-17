@@ -1,0 +1,80 @@
+import type { AccountData } from "@/lib/local-data"
+import { getPlace } from "@/lib/places"
+import { eq, sql } from "drizzle-orm"
+import type { BatchItem } from "drizzle-orm/batch"
+import type { GuestData } from "./account-changes"
+import { db } from "./db"
+import { collections, collectionSpots, profiles, spots } from "./db/schema"
+
+/**
+ * Adds what someone saved before logging in to what their account already has.
+ * It all happens or none of it does, and nothing in the account is removed.
+ */
+export async function addGuestData(
+  userId: string,
+  guest: GuestData,
+  account: AccountData
+) {
+  const isGuestSpot = (placeId: string) =>
+    placeId in guest.statuses && getPlace(placeId) !== null
+
+  const newSpots = Object.entries(guest.statuses)
+    .filter(([placeId]) => isGuestSpot(placeId))
+    .map(([placeId, status]) => ({ userId, placeId, status }))
+
+  const lists = guest.lists.map((list) => ({
+    ...list,
+    // Two lists called "Date nights" become one
+    id:
+      account.lists.find(
+        (item) => item.name.toLowerCase() === list.name.toLowerCase()
+      )?.id ?? list.id,
+  }))
+
+  const newListSpots = lists.flatMap((list) =>
+    list.placeIds
+      .filter(isGuestSpot)
+      .map((placeId) => ({ userId, collectionId: list.id, placeId }))
+  )
+
+  const steps: [BatchItem<"pg">, ...BatchItem<"pg">[]] = [
+    db.insert(profiles).values({ userId }).onConflictDoNothing(),
+  ]
+
+  if (newSpots.length > 0) {
+    steps.push(
+      db
+        .insert(spots)
+        .values(newSpots)
+        // "Visited" wins when a spot is in both places
+        .onConflictDoUpdate({
+          target: [spots.userId, spots.placeId],
+          set: { status: "visited" },
+          setWhere: sql`excluded.status = 'visited'`,
+        })
+    )
+  }
+  if (lists.length > 0) {
+    steps.push(
+      db
+        .insert(collections)
+        .values(lists.map(({ id, name }) => ({ userId, id, name })))
+        .onConflictDoNothing()
+    )
+  }
+  if (newListSpots.length > 0) {
+    steps.push(
+      db.insert(collectionSpots).values(newListSpots).onConflictDoNothing()
+    )
+  }
+  if (account.favouriteVibes.length === 0) {
+    steps.push(
+      db
+        .update(profiles)
+        .set({ favouriteVibes: guest.favouriteVibes })
+        .where(eq(profiles.userId, userId))
+    )
+  }
+
+  await db.batch(steps)
+}

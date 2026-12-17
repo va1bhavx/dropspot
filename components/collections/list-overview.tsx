@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/item"
 import { openList } from "@/hooks/use-collections"
 import { getPlaces } from "@/lib/places"
-import { formatSpotCount, type SpotList } from "@/lib/saved-spots"
+import type { SpotList } from "@/lib/local-data"
+import { formatSpotCount } from "@/lib/saved-spots"
 import { Folder01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 

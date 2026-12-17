@@ -1,4 +1,4 @@
-import { favouriteVibesStore } from "@/lib/favourite-vibes"
+import { favouriteVibesStore } from "@/lib/local-data"
 import { useSyncExternalStore } from "react"
 
 /** The vibes the user picked on their profile. */
