@@ -8,6 +8,8 @@ import * as maplibregl from "maplibre-gl"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { Button } from "../ui/button"
 import MapBrand from "./map-brand"
+import MapCredits from "./map-credits"
+import MapProfileLink from "./map-profile-link"
 import MapSkeleton from "./map-skeleton"
 
 interface CityMapProps {
@@ -64,6 +66,7 @@ export function CityMap({
       style,
       center: initialCenter,
       zoom: initialZoom,
+      // MapCredits shows the credits, where page panels can't cover them
       attributionControl: false,
     })
 
@@ -182,6 +185,8 @@ export function CityMap({
         </MapMarker>
       )}
       <MapBrand />
+      <MapProfileLink />
+      <MapCredits />
       <Button
         type="button"
         onClick={handleRecenter}

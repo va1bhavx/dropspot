@@ -1,13 +1,21 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp"
 import { Label } from "@/components/ui/label"
 import { authClient, didAuthSucceed } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { REGEXP_ONLY_DIGITS } from "input-otp"
 import { useState } from "react"
+
+// Neon Auth sends 6 digits
+const CODE_LENGTH = 6
 
 interface EmailCodeFormProps {
   email: string
@@ -23,18 +31,27 @@ export default function EmailCodeForm({
   const [hasError, setHasError] = useState(false)
   const [isChecking, setIsChecking] = useState(false)
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  // Runs by itself when the last digit is entered, and from the button
+  const checkCode = async (fullCode: string) => {
+    if (isChecking) return
     setIsChecking(true)
     const isCorrect = await didAuthSucceed(
-      authClient.signIn.emailOtp({ email, otp: code })
+      authClient.signIn.emailOtp({ email, otp: fullCode })
     )
-    setHasError(!isCorrect)
     setIsChecking(false)
+    if (isCorrect) return
+    setHasError(true)
+    setCode("")
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        checkCode(code)
+      }}
+      className="flex flex-col gap-5"
+    >
       <Button
         type="button"
         variant="ghost"
@@ -55,21 +72,33 @@ export default function EmailCodeForm({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="login-code">Code</Label>
-        <Input
+        <InputOTP
           id="login-code"
           autoFocus
-          inputMode="numeric"
-          autoComplete="one-time-code"
+          maxLength={CODE_LENGTH}
+          pattern={REGEXP_ONLY_DIGITS}
+          // Copied codes often include spaces or dashes
+          pasteTransformer={(text) => text.replace(/\D/g, "")}
           value={code}
-          onChange={(event) => {
-            // Copied codes often include spaces
-            setCode(event.target.value.replace(/\s/g, ""))
+          onChange={(newCode) => {
+            setCode(newCode)
             setHasError(false)
           }}
+          onComplete={checkCode}
           aria-invalid={hasError}
           aria-describedby="login-code-hint"
-          className="h-10 px-3 text-base md:text-sm"
-        />
+        >
+          <InputOTPGroup className="w-full">
+            {Array.from({ length: CODE_LENGTH }, (_, index) => (
+              <InputOTPSlot
+                key={index}
+                index={index}
+                aria-invalid={hasError}
+                className="h-12 flex-1 text-lg"
+              />
+            ))}
+          </InputOTPGroup>
+        </InputOTP>
         <p
           id="login-code-hint"
           role={hasError ? "alert" : undefined}
@@ -87,7 +116,7 @@ export default function EmailCodeForm({
       <Button
         type="submit"
         className="h-10 text-sm"
-        disabled={!code || isChecking}
+        disabled={code.length < CODE_LENGTH || isChecking}
       >
         {isChecking ? "Checking…" : "Log in"}
       </Button>
