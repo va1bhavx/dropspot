@@ -8,6 +8,7 @@ import * as maplibregl from "maplibre-gl"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { Button } from "../ui/button"
 import MapBrand from "./map-brand"
+import MapSkeleton from "./map-skeleton"
 
 interface CityMapProps {
   places: Place[]
@@ -148,6 +149,11 @@ export function CityMap({
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div ref={containerRef} className="h-full w-full" />
+      {!readyMap && (
+        <div className="absolute inset-0">
+          <MapSkeleton />
+        </div>
+      )}
       {readyMap &&
         places
           .filter((place) => place.id !== selectedPlace?.id)

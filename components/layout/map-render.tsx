@@ -10,11 +10,13 @@ import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import { useSyncExternalStore } from "react"
+import MapSkeleton from "./map-skeleton"
 
 const CityMap = dynamic(
   () => import("./map-placeholder").then((mod) => mod.CityMap),
   {
     ssr: false,
+    loading: () => <MapSkeleton />,
   }
 )
 
@@ -34,7 +36,7 @@ export default function MapRender() {
 
   return (
     <main aria-label="Map" className="min-w-0 flex-1 bg-muted">
-      {isHydrated && resolvedTheme && (
+      {isHydrated && resolvedTheme ? (
         <CityMap
           places={places}
           selectedPlace={selectedPlace}
@@ -45,6 +47,8 @@ export default function MapRender() {
           detailsHref={detailsHref}
           openedListId={openedListId}
         />
+      ) : (
+        <MapSkeleton />
       )}
     </main>
   )

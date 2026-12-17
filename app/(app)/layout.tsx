@@ -3,6 +3,7 @@ import AppLeftSidebar from "@/components/layout/app-left-sidebar"
 
 import RoutePanel from "@/components/layout/route-panel"
 import MapRender from "@/components/layout/map-render"
+import MapSkeleton from "@/components/layout/map-skeleton"
 import AddToListModal from "@/components/collections/add-to-list-modal"
 import EditListModal from "@/components/collections/edit-list-modal"
 import NewListModal from "@/components/collections/new-list-modal"
@@ -14,7 +15,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="relative isolate flex min-w-0 flex-1 overflow-hidden md:rounded-2xl md:border md:border-sidebar-border">
         <AppLeftSidebar />
         <RoutePanel>{children}</RoutePanel>
-        <Suspense fallback={<div className="flex-1 bg-muted" />}>
+        <Suspense fallback={<MapSkeleton />}>
           <MapRender />
         </Suspense>
       </div>

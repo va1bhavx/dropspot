@@ -205,7 +205,7 @@ Never put private information in the URL.
 - **Phone and desktop**
 - **Keyboard use:** real `<button>` and `<a>` elements, with visible focus
 - **Screen readers:** a label on every input and on every icon-only button
-- **Loading, empty and error states:** errors say what to do next
+- **Loading, empty and error states:** errors say what to do next. Every page has a `loading.tsx` with a skeleton that matches its layout, so update both together.
 - **Unfinished work:** never show fake success. Say it isn't connected yet, and leave a `TODO`.
 
 ## Safety
