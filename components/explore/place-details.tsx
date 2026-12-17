@@ -1,0 +1,106 @@
+"use client"
+
+import { Badge } from "@/components/ui/badge"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Separator } from "@/components/ui/separator"
+import {
+  formatPrice,
+  getGoogleMapsUrl,
+  getVibeLabel,
+  type Place,
+} from "@/lib/places"
+import { cn } from "@/lib/utils"
+import { ArrowLeft01Icon, MapsIcon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+
+interface PlaceDetailsProps {
+  place: Place
+  onBack: () => void
+}
+
+function DetailSection({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
+  return (
+    <section className="flex flex-col gap-1">
+      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+      {children}
+    </section>
+  )
+}
+
+export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
+  return (
+    <article className="flex h-full flex-col gap-3 text-sm">
+      <Button variant="ghost" size="lg" onClick={onBack} className="self-start">
+        <HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden="true" />
+        Back to places
+      </Button>
+
+      <ScrollArea className="min-h-0 flex-1 **:data-[slot=scroll-area-scrollbar]:hidden">
+        <div className="flex flex-col gap-4 px-1 pb-2">
+          <header className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="grid size-12 shrink-0 place-items-center rounded-xl bg-muted text-2xl"
+            >
+              {place.emoji}
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-heading text-lg leading-tight font-medium">
+                {place.name}
+              </h2>
+              <p className="text-muted-foreground">
+                {place.area} · {place.type} · {formatPrice(place.priceLevel)}
+              </p>
+            </div>
+          </header>
+
+          <div className="flex flex-wrap gap-1.5">
+            {place.featured && <Badge>Featured</Badge>}
+            {place.saved && (
+              <Badge>{place.visited ? "Visited" : "Saved"}</Badge>
+            )}
+            {place.vibes.map((vibe) => (
+              <Badge key={vibe} variant="outline">
+                {getVibeLabel(vibe)}
+              </Badge>
+            ))}
+          </div>
+
+          <p>{place.description}</p>
+          <Separator />
+
+          <DetailSection title="Must try">
+            <ul className="list-inside list-disc">
+              {place.mustTry.map((dish) => (
+                <li key={dish}>{dish}</li>
+              ))}
+            </ul>
+          </DetailSection>
+          <DetailSection title="Best time to go">
+            <p>{place.bestTime}</p>
+          </DetailSection>
+          <DetailSection title="Good to know">
+            <p>{place.tip}</p>
+          </DetailSection>
+        </div>
+      </ScrollArea>
+
+      <a
+        href={getGoogleMapsUrl(place)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(buttonVariants(), "h-10 text-sm")}
+      >
+        <HugeiconsIcon icon={MapsIcon} aria-hidden="true" />
+        Open in Google Maps
+      </a>
+    </article>
+  )
+}

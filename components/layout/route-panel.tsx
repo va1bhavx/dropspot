@@ -1,8 +1,8 @@
 "use client"
 
+import LinkKeepingParams from "@/components/shared/link-keeping-params"
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef } from "react"
 import MobileDock from "./mobile-dock"
@@ -40,11 +40,10 @@ export default function RoutePanel({
         className={`absolute inset-x-0 bottom-0 z-40 h-[72dvh] flex-col overflow-hidden rounded-t-3xl border-t border-sidebar-border bg-sidebar shadow-2xl motion-safe:max-md:animate-in motion-safe:max-md:slide-in-from-bottom md:static md:z-auto md:flex md:h-auto md:w-80 md:shrink-0 md:rounded-none md:border-t-0 md:border-r md:shadow-none ${mapOnly ? "hidden" : "flex"}`}
       >
         <div className="flex shrink-0 justify-center pt-1 md:hidden">
-          <Link
+          <LinkKeepingParams
             ref={closeLink}
             href="/map"
             replace
-            scroll={false}
             aria-label="Back to map"
             title="Back to map"
             className="group grid h-11 w-16 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-ring"
@@ -57,11 +56,11 @@ export default function RoutePanel({
                 aria-hidden="true"
               />
             </span>
-          </Link>
+          </LinkKeepingParams>
         </div>
         <div
           key={pathname}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          className="min-h-0 flex-1 scrollbar-none overflow-y-auto overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
           {children}
         </div>

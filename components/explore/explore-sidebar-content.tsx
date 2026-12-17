@@ -1,51 +1,100 @@
-import { Input } from "@/components/ui/input"
+"use client"
+
+import FilterChips from "@/components/shared/filter-chips"
+import TabView from "@/components/shared/tab-view"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Separator } from "@/components/ui/separator"
+import { SOURCE_FILTERS, VIBE_FILTERS } from "@/data/place-filters"
+import {
+  clearExploreFilters,
+  closePlace,
+  openPlace,
+  setExploreFilters,
+  useExplore,
+} from "@/hooks/use-explore"
+import { cn } from "@/lib/utils"
 import { Search01FreeIcons } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { useState } from "react"
+import PlaceDetails from "./place-details"
+import PlaceList from "./place-list"
 
 export default function ExploreSidebarContent() {
+  const { filters, places, selectedPlace } = useExplore()
+  // The URL updates slightly later, so typing needs its own state
+  const [search, setSearch] = useState(filters.search)
+
+  const placeList = (
+    <PlaceList
+      places={places}
+      onSelect={openPlace}
+      onClearFilters={() => {
+        setSearch("")
+        clearExploreFilters()
+      }}
+    />
+  )
+
   return (
-    <div>
-      <div className="border-b pb-3">
-        <div className="relative">
-          <HugeiconsIcon
-            icon={Search01FreeIcons}
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2"
-            size={20}
-          />
-          <Input
+    <>
+      {selectedPlace && (
+        <PlaceDetails
+          key={selectedPlace.id}
+          place={selectedPlace}
+          onBack={closePlace}
+        />
+      )}
+
+      {/* Hidden, not removed, so the list keeps its scroll position */}
+      <div
+        className={cn("flex h-full flex-col gap-3", selectedPlace && "hidden")}
+      >
+        <InputGroup className="h-10 shrink-0">
+          <InputGroupAddon>
+            <HugeiconsIcon
+              icon={Search01FreeIcons}
+              size={20}
+              aria-hidden="true"
+            />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
             aria-label="Search spots, areas, dishes"
             placeholder="Search spots, areas, dishes..."
-            className="h-10 pl-9"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value)
+              setExploreFilters({ search: event.target.value })
+            }}
+            className="text-base md:text-sm"
           />
-        </div>
-        <div className="mt-4 flex w-full scrollbar-none items-center gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-3rem),transparent)]">
-          <span className="shrink-0 rounded-lg bg-sidebar-primary px-1.5 py-1 font-sans text-xs text-secondary">
-            Tab - 1
-          </span>
-          <span className="shrink-0 cursor-pointer rounded-lg px-1 py-1 font-sans text-xs hover:bg-muted">
-            Tab - 2
-          </span>
-          <span className="shrink-0 cursor-pointer rounded-lg px-1 py-1 font-sans text-xs hover:bg-muted">
-            Tab - 3
-          </span>
-          <span className="shrink-0 cursor-pointer rounded-lg px-1 py-1 font-sans text-xs hover:bg-muted">
-            Tab - 4
-          </span>
-          <span className="shrink-0 cursor-pointer rounded-lg px-1 py-1 font-sans text-xs hover:bg-muted">
-            Tab - 5
-          </span>
-          <span className="shrink-0 cursor-pointer rounded-lg px-1 py-1 font-sans text-xs hover:bg-muted">
-            Tab - 6
-          </span>
-          <span className="shrink-0 cursor-pointer rounded-lg px-1 py-1 font-sans text-xs hover:bg-muted">
-            Tab - 7
-          </span>
-          <span className="shrink-0 cursor-pointer rounded-lg px-1 py-1 font-sans text-xs hover:bg-muted">
-            Tab - 8
-          </span>
-        </div>
+        </InputGroup>
+
+        <FilterChips
+          label="Filter by vibe"
+          options={VIBE_FILTERS}
+          value={filters.vibe}
+          onValueChange={(vibe) => setExploreFilters({ vibe })}
+        />
+        <Separator />
+
+        <ScrollArea className="min-h-0 flex-1 **:data-[slot=scroll-area-scrollbar]:hidden">
+          <TabView
+            label="Choose which places to show"
+            tabs={SOURCE_FILTERS.map((source) => ({
+              ...source,
+              content: placeList,
+            }))}
+            value={filters.source}
+            onValueChange={(source) => setExploreFilters({ source })}
+          />
+        </ScrollArea>
       </div>
-    </div>
+    </>
   )
 }

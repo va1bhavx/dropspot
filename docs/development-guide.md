@@ -157,6 +157,8 @@ Every modal or sheet must:
 3. Place it in `app/(app)/layout.tsx`, inside `<Suspense>`.
 4. Open it from any button with `openUrlModal("new-list")`.
 
+Filters and the open place on Explore are kept in the URL too, through `hooks/use-explore.ts`. Both hooks change the URL with the helpers in `lib/url-state.ts`.
+
 Never put private information in the URL.
 
 ## Writing readable code
@@ -201,7 +203,7 @@ Never put private information in the URL.
 ## Safety
 
 - Check user input in the browser for convenience, and **again on the server** for safety.
-- Never put user or AI text into `innerHTML`. The map pins do this today with fixed sample data, so change that before real data is used.
+- Never put user or AI text into `innerHTML`. Map pins and cards are React components placed with `MapMarker`, so keep them that way.
 - Keep secrets in environment variables, and never in code or in a `NEXT_PUBLIC_` variable.
 
 ## Before you finish

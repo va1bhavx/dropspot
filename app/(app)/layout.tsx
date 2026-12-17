@@ -3,7 +3,6 @@ import AppLeftSidebar from "@/components/layout/app-left-sidebar"
 
 import RoutePanel from "@/components/layout/route-panel"
 import MapRender from "@/components/layout/map-render"
-import { INITIAL_SPOTS } from "@/data/initial-pin"
 import { Suspense } from "react"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -12,7 +11,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="relative isolate flex min-w-0 flex-1 overflow-hidden md:rounded-2xl md:border md:border-sidebar-border">
         <AppLeftSidebar />
         <RoutePanel>{children}</RoutePanel>
-        <MapRender initialSpots={INITIAL_SPOTS} />
+        <Suspense fallback={<div className="flex-1 bg-muted" />}>
+          <MapRender />
+        </Suspense>
       </div>
       <Suspense>
         <AddSpotModal />

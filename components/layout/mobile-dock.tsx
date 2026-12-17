@@ -1,10 +1,10 @@
 "use client"
 
+import LinkKeepingParams from "@/components/shared/link-keeping-params"
 import { LeftNavLinks } from "@/data/left-nav-links"
 import { openUrlModal } from "@/hooks/use-url-modal"
 import { PlusFreeIcons } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import Link from "next/link"
 
 const glass =
   "border border-white/60 bg-linear-to-b from-white/45 to-white/20 shadow-[0_8px_32px_#0000001f,inset_0_1px_1px_#ffffffb3,inset_0_-1px_1px_#ffffff4d] backdrop-blur-md backdrop-saturate-200 dark:border-white/15 dark:from-white/15 dark:to-white/5 dark:shadow-[0_8px_32px_#00000066,inset_0_1px_1px_#ffffff40,inset_0_-1px_1px_#ffffff14]"
@@ -20,15 +20,14 @@ export default function MobileDock() {
         className={`flex gap-0.5 rounded-full p-1 ${glass}`}
       >
         {LeftNavLinks.map(({ name, url, icon }) => (
-          <Link
+          <LinkKeepingParams
             key={url}
             href={url}
-            scroll={false}
             className={`flex h-14 w-[4.25rem] flex-col items-center justify-center gap-1 rounded-full text-[11px] font-medium ${pressable}`}
           >
             <HugeiconsIcon icon={icon} size={22} aria-hidden="true" />
             {name}
-          </Link>
+          </LinkKeepingParams>
         ))}
       </nav>
       <div className={`rounded-full p-1 ${glass}`}>
