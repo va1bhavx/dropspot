@@ -164,6 +164,19 @@ Filters, the open place and the open list are kept in the URL too, through `use-
 
 Never put private information in the URL.
 
+## Search and sharing
+
+- All titles, descriptions and banner texts are in `data/page-seo.ts`. `lib/seo.ts` turns them into metadata.
+- To add a page, describe it in `data/page-seo.ts`, then add this to its `page.tsx`:
+
+  ```tsx
+  export const metadata = getPageMetadata("explore")
+  ```
+
+  Its banner, and its place in the sitemap, follow from that. Set `isPrivate` for pages that show someone's own data.
+- Every place has its own page at `/place/<id>`, with its own banner. Share that link, not the address bar's.
+- Banners are components in `components/banners/`. See one at `/banners/explore` or `/banners/places/cafe-niloufer`. They become images when the site is built.
+
 ## Saved spots and lists
 
 - Read them with `useSavedSpots()`, and change them only with the functions in `lib/saved-spots.ts`.

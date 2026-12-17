@@ -1,6 +1,7 @@
 import { getPlace } from "@/lib/places"
+import { getPlacePath } from "@/lib/seo"
 import { closeUrl, pushUrl, replaceUrl } from "@/lib/url-state"
-import { useSearchParams } from "next/navigation"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 
 const PLACE_PARAM = "place"
 
@@ -17,7 +18,26 @@ export function closePlace() {
   closeUrl((params) => params.delete(PLACE_PARAM))
 }
 
+/** The id in `/place/[id]`, or undefined on every other page. */
+export function usePlacePageId() {
+  return useParams<{ id?: string }>().id
+}
+
 /** The open place, read from the URL. Render the caller inside `<Suspense>`. */
 export function useSelectedPlace() {
-  return getPlace(useSearchParams().get(PLACE_PARAM))
+  const placePageId = usePlacePageId()
+  return getPlace(useSearchParams().get(PLACE_PARAM) ?? placePageId ?? null)
+}
+
+/** What the map's pins do. A place's own page has to move to another page. */
+export function useMapPlaceActions() {
+  const router = useRouter()
+  const isPlacePage = usePlacePageId() !== undefined
+
+  if (!isPlacePage)
+    return { onSelectPlace: openPlace, onClosePlace: closePlace }
+  return {
+    onSelectPlace: (id: string) => router.replace(getPlacePath(id)),
+    onClosePlace: () => router.push("/explore"),
+  }
 }

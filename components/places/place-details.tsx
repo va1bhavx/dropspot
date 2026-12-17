@@ -18,6 +18,7 @@ import {
   PlusFreeIcons,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import SharePlaceButton from "./share-place-button"
 import SpotStatusToggle from "./spot-status-toggle"
 
 interface PlaceDetailsProps {
@@ -34,7 +35,7 @@ function DetailSection({
 }) {
   return (
     <section className="flex flex-col gap-1">
-      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+      <h2 className="text-xs font-medium text-muted-foreground">{title}</h2>
       {children}
     </section>
   )
@@ -43,10 +44,13 @@ function DetailSection({
 export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
   return (
     <article className="flex h-full flex-col gap-3 text-sm">
-      <Button variant="ghost" size="lg" onClick={onBack} className="self-start">
-        <HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden="true" />
-        Back
-      </Button>
+      <div className="flex justify-between">
+        <Button variant="ghost" size="lg" onClick={onBack}>
+          <HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden="true" />
+          Back
+        </Button>
+        <SharePlaceButton place={place} />
+      </div>
 
       <ScrollArea className="min-h-0 flex-1 **:data-[slot=scroll-area-scrollbar]:hidden">
         <div className="flex flex-col gap-4 px-1 pb-2">
@@ -58,9 +62,9 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
               {place.emoji}
             </span>
             <div className="min-w-0">
-              <h2 className="font-heading text-lg leading-tight font-medium">
+              <h1 className="font-heading text-lg leading-tight font-medium">
                 {place.name}
-              </h2>
+              </h1>
               <p className="text-muted-foreground">
                 {place.area} · {place.type} · {formatPrice(place.priceLevel)}
               </p>

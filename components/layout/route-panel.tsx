@@ -1,6 +1,7 @@
 "use client"
 
 import LinkKeepingParams from "@/components/shared/link-keeping-params"
+import { usePlacePageId } from "@/hooks/use-selected-place"
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { usePathname } from "next/navigation"
@@ -14,6 +15,10 @@ export default function RoutePanel({
 }) {
   const pathname = usePathname()
   const mapOnly = pathname === "/map"
+  const placePageId = usePlacePageId()
+  const mapHref = placePageId
+    ? `/map?place=${placePageId}`
+    : `/map?from=${pathname.slice(1)}`
   const closeLink = useRef<HTMLAnchorElement>(null)
   const previousPath = useRef(pathname)
   const dockContainer = useRef<HTMLDivElement>(null)
@@ -42,7 +47,7 @@ export default function RoutePanel({
         <div className="flex shrink-0 justify-center pt-1 md:hidden">
           <LinkKeepingParams
             ref={closeLink}
-            href={`/map?from=${pathname.slice(1)}`}
+            href={mapHref}
             replace
             aria-label="Back to map"
             title="Back to map"

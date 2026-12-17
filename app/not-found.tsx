@@ -3,7 +3,7 @@ import { buttonVariants } from "@/components/ui/button"
 import type { Metadata } from "next"
 import Link from "next/link"
 
-export const metadata: Metadata = { title: "Page not found | DropSpot" }
+export const metadata: Metadata = { title: "Page not found" }
 
 export default function NotFound() {
   return (

@@ -3,6 +3,7 @@ import { usePathname, useSearchParams } from "next/navigation"
 import { useCollections } from "./use-collections"
 import { useExplore } from "./use-explore"
 import { useSavedSpots } from "./use-saved-spots"
+import { usePlacePageId } from "./use-selected-place"
 
 /**
  * Which pins the map shows: the user's own on Collections and Profile, and
@@ -11,6 +12,7 @@ import { useSavedSpots } from "./use-saved-spots"
 export function useMapPlaces() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const isPlacePage = usePlacePageId() !== undefined
   const explore = useExplore()
   const collections = useCollections()
   const savedIds = Object.keys(useSavedSpots().statuses)
@@ -32,6 +34,7 @@ export function useMapPlaces() {
     places,
     openedListId: isCollections ? collections.openedList?.id : undefined,
     /** Where a pin's details can be read, if not on this page. */
-    detailsHref: pathname === detailsPage ? undefined : detailsPage,
+    detailsHref:
+      isPlacePage || pathname === detailsPage ? undefined : detailsPage,
   }
 }

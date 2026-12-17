@@ -16,7 +16,8 @@ export default function AppLeftSidebar() {
         {LeftNavLinks.map((l) => {
           const isActive: boolean =
             pathname === l.url ||
-            (pathname === "/map" && l.url === "/explore") ||
+            ((pathname === "/map" || pathname.startsWith("/place/")) &&
+              l.url === "/explore") ||
             (pathname === "/login" && l.url === "/profile")
           return (
             <li key={l.id}>

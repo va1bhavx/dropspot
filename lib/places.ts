@@ -23,7 +23,7 @@ export interface PlaceFilters {
 }
 
 // Our own picks, shown on Explore. TODO: load them from the database
-const PLACES: Place[] = mockPlaces
+export const PLACES: Place[] = mockPlaces
 
 /** Ignores case and accents, so "concu" finds "Conçu". */
 function normalize(text: string) {

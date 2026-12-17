@@ -1,12 +1,9 @@
-import type { Metadata } from "next"
+import { getPageMetadata } from "@/lib/seo"
 import Link from "next/link"
 
 const CONTACT_EMAIL = "hello.codethat@gmail.com"
 
-export const metadata: Metadata = {
-  title: "Privacy policy | DropSpot",
-  description: "What DropSpot keeps about you, why, and how to delete it.",
-}
+export const metadata = getPageMetadata("privacy")
 
 interface PrivacySectionProps {
   title: string

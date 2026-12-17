@@ -3,8 +3,7 @@
 import { useIsHydrated } from "@/hooks/use-is-hydrated"
 import { useMapPlaces } from "@/hooks/use-map-places"
 import {
-  closePlace,
-  openPlace,
+  useMapPlaceActions,
   useSelectedPlace,
 } from "@/hooks/use-selected-place"
 import dynamic from "next/dynamic"
@@ -24,6 +23,7 @@ export default function MapRender() {
   const pathname = usePathname()
   const { places, openedListId, detailsHref } = useMapPlaces()
   const selectedPlace = useSelectedPlace()
+  const placeActions = useMapPlaceActions()
   const { resolvedTheme } = useTheme()
   const isHydrated = useIsHydrated()
 
@@ -33,8 +33,7 @@ export default function MapRender() {
         <CityMap
           places={places}
           selectedPlace={selectedPlace}
-          onSelectPlace={openPlace}
-          onClosePlace={closePlace}
+          {...placeActions}
           isDark={resolvedTheme === "dark"}
           isPanelOpen={pathname !== "/map"}
           detailsHref={detailsHref}

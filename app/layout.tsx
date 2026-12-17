@@ -3,7 +3,9 @@ import "maplibre-gl/dist/maplibre-gl.css"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
+import { SITE_NAME, SITE_URL } from "@/lib/seo"
 import { cn } from "@/lib/utils"
+import type { Metadata } from "next"
 
 const merriweatherHeading = Merriweather({
   subsets: ["latin"],
@@ -16,6 +18,13 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+// Each page adds its own title and banner with getPageMetadata()
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+}
 
 export default function RootLayout({
   children,
