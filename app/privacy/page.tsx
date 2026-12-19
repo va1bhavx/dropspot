@@ -40,8 +40,8 @@ export default function PrivacyPage() {
 
       <PrivacySection title="If you don't log in">
         <p>
-          Your spots, lists, favourite vibes, home and theme stay in your
-          browser. We don&apos;t receive them.
+          Your spots, the places you add, lists, favourite vibes, home and theme
+          stay in your browser. We don&apos;t receive them.
         </p>
       </PrivacySection>
 
@@ -59,6 +59,17 @@ export default function PrivacyPage() {
             <strong>Your spots, lists and favourite vibes,</strong> so you can
             see them on every device. This includes anything you saved in this
             browser before logging in.
+          </li>
+          <li>
+            <strong>Places you add,</strong> with their name, pin, and the link
+            and note if you add them. Only you can see them, and they&apos;re
+            deleted when you remove the spot.
+          </li>
+          <li>
+            <strong>Places you suggest to DropSpot,</strong> if you choose to:
+            the name, pin, area and link, but never your note. Our team sees
+            them, not who sent them, and we email you if one is added. Once
+            added, it&apos;s DropSpot&apos;s place, shown to everyone.
           </li>
           <li>
             <strong>Your home, if you set one,</strong> rounded to about 100 m
@@ -82,11 +93,17 @@ export default function PrivacyPage() {
         </p>
       </PrivacySection>
 
-      <PrivacySection title="Links and screenshots">
+      <PrivacySection title="Adding a spot">
         <p>
-          &quot;Add a spot&quot; isn&apos;t finished yet. The links and
-          screenshots you choose there stay on your device and aren&apos;t sent
-          to us.
+          When you search the map in &quot;Add a spot&quot;, the words you type
+          go to our server, which asks Geoapify or, if it&apos;s busy,
+          LocationIQ. They receive only those words, not who you are or where
+          you are. Using &quot;Use my location&quot; there only moves the pin in
+          your browser.
+        </p>
+        <p>
+          Reading screenshots isn&apos;t finished yet. A screenshot you choose
+          there stays on your device and isn&apos;t sent to us.
         </p>
       </PrivacySection>
 
@@ -138,6 +155,10 @@ export default function PrivacyPage() {
             address and the area of the map you look at.
           </li>
           <li>
+            <strong>Geoapify</strong> and <strong>LocationIQ</strong> search the
+            map when you add a spot. They receive only the words you type.
+          </li>
+          <li>
             <strong>Our hosting company</strong> receives your IP address when
             you open DropSpot, as every website&apos;s host does.
           </li>
@@ -154,7 +175,8 @@ export default function PrivacyPage() {
       <PrivacySection title="Deleting your data">
         <ul>
           <li>
-            To remove your spots, lists, favourite vibes and home, open{" "}
+            To remove your spots, the places you added and suggested, lists,
+            favourite vibes and home, open{" "}
             <Link href="/profile">your profile</Link> and choose &quot;Clear my
             data&quot;.
           </li>

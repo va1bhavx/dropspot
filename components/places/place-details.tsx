@@ -8,21 +8,24 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { useDistanceFrom } from "@/hooks/use-distance-from"
 import { openUrlModal } from "@/hooks/use-url-modal"
+import { isWebLink } from "@/lib/my-place-rules"
 import {
-  formatPrice,
   getGoogleMapsUrl,
+  getPlaceSummary,
   getVibeLabel,
   type Place,
 } from "@/lib/places"
 import { cn } from "@/lib/utils"
 import {
   ArrowLeft01Icon,
+  Link01Icon,
   MapsIcon,
   PlusFreeIcons,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import SharePlaceButton from "./share-place-button"
 import SpotStatusToggle from "./spot-status-toggle"
+import SuggestToDropSpot from "./suggest-to-dropspot"
 
 interface PlaceDetailsProps {
   place: Place
@@ -46,6 +49,9 @@ function DetailSection({
 
 export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
   const hasDirections = useDistanceFrom() !== null
+  // Checked again here, because a guest's places come from their own browser
+  const sourceLink =
+    place.sourceLink && isWebLink(place.sourceLink) ? place.sourceLink : null
 
   return (
     <article className="flex h-full flex-col gap-3 text-sm">
@@ -54,7 +60,8 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
           <HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden="true" />
           Back
         </Button>
-        <SharePlaceButton place={place} />
+        {/* Someone's own place has no public page to share */}
+        {!place.isOwn && <SharePlaceButton place={place} />}
       </div>
 
       <ScrollArea className="min-h-0 flex-1 **:data-[slot=scroll-area-scrollbar]:hidden">
@@ -70,21 +77,26 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
               <h1 className="font-heading text-lg leading-tight font-medium">
                 {place.name}
               </h1>
-              <p className="text-muted-foreground">
-                {place.area} · {place.type} · {formatPrice(place.priceLevel)}
-              </p>
+              <p className="text-muted-foreground">{getPlaceSummary(place)}</p>
+              {place.isOwn && (
+                <Badge variant="secondary" className="mt-1.5">
+                  Only you can see this spot
+                </Badge>
+              )}
             </div>
           </header>
 
           <PlaceDistance place={place} />
 
-          <div className="flex flex-wrap gap-1.5">
-            {place.vibes.map((vibe) => (
-              <Badge key={vibe} variant="outline">
-                {getVibeLabel(vibe)}
-              </Badge>
-            ))}
-          </div>
+          {place.vibes.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {place.vibes.map((vibe) => (
+                <Badge key={vibe} variant="outline">
+                  {getVibeLabel(vibe)}
+                </Badge>
+              ))}
+            </div>
+          )}
 
           <div className="flex flex-col gap-2">
             <SpotStatusToggle place={place} hasLabels />
@@ -98,22 +110,55 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
             </Button>
           </div>
 
-          <p>{place.description}</p>
-          <Separator />
+          {sourceLink && (
+            <a
+              href={sourceLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-10 text-sm"
+              )}
+            >
+              <HugeiconsIcon icon={Link01Icon} aria-hidden="true" />
+              Open the post you saved it from
+            </a>
+          )}
 
-          <DetailSection title="Must try">
-            <ul className="list-inside list-disc">
-              {place.mustTry.map((dish) => (
-                <li key={dish}>{dish}</li>
-              ))}
-            </ul>
-          </DetailSection>
-          <DetailSection title="Best time to go">
-            <p>{place.bestTime}</p>
-          </DetailSection>
-          <DetailSection title="Good to know">
-            <p>{place.tip}</p>
-          </DetailSection>
+          {place.isOwn && <SuggestToDropSpot placeId={place.id} />}
+
+          {place.isOwn ? (
+            place.description && (
+              <DetailSection title="Your note">
+                <p className="whitespace-pre-line">{place.description}</p>
+              </DetailSection>
+            )
+          ) : (
+            <>
+              <p>{place.description}</p>
+              <Separator />
+            </>
+          )}
+
+          {place.mustTry.length > 0 && (
+            <DetailSection title="Must try">
+              <ul className="list-inside list-disc">
+                {place.mustTry.map((dish) => (
+                  <li key={dish}>{dish}</li>
+                ))}
+              </ul>
+            </DetailSection>
+          )}
+          {place.bestTime && (
+            <DetailSection title="Best time to go">
+              <p>{place.bestTime}</p>
+            </DetailSection>
+          )}
+          {place.tip && (
+            <DetailSection title="Good to know">
+              <p>{place.tip}</p>
+            </DetailSection>
+          )}
         </div>
       </ScrollArea>
 

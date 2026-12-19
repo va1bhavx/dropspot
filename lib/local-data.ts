@@ -19,10 +19,25 @@ export interface SavedSpots {
   lists: SpotList[]
 }
 
+/** A place someone added themselves. Its id starts with "mine-". */
+export interface MyPlace {
+  id: string
+  name: string
+  lat: number
+  lng: number
+  area: string | null
+  /** The Reel or post it came from */
+  link: string | null
+  note: string | null
+  /** Whether they suggested it to DropSpot, and the team's answer so far */
+  suggestion?: "waiting" | "declined" | null
+}
+
 export interface AccountData extends SavedSpots {
   favouriteVibes: string[]
   /** Already rounded to about 100 m. Null until they set one. */
   home: Coordinates | null
+  myPlaces: MyPlace[]
 }
 
 function isSavedSpots(data: unknown): data is SavedSpots {
@@ -51,6 +66,19 @@ function isHome(data: unknown): data is Coordinates | null {
   return Number.isFinite(lat) && Number.isFinite(lng)
 }
 
+function isMyPlaceList(data: unknown): data is MyPlace[] {
+  return (
+    Array.isArray(data) &&
+    data.every(
+      (place) =>
+        typeof place?.id === "string" &&
+        typeof place.name === "string" &&
+        Number.isFinite(place.lat) &&
+        Number.isFinite(place.lng)
+    )
+  )
+}
+
 function isVibeList(data: unknown): data is string[] {
   return (
     Array.isArray(data) &&
@@ -76,11 +104,18 @@ export const homeStore = createBrowserStore<Coordinates | null>(
   isHome
 )
 
+export const myPlacesStore = createBrowserStore<MyPlace[]>(
+  "dropspot-my-places",
+  [],
+  isMyPlaceList
+)
+
 export function getLocalData(): AccountData {
   return {
     ...savedSpotsStore.get(),
     favouriteVibes: favouriteVibesStore.get(),
     home: homeStore.get(),
+    myPlaces: myPlacesStore.get(),
   }
 }
 
@@ -89,14 +124,17 @@ export function setLocalData({
   lists,
   favouriteVibes,
   home,
+  myPlaces,
 }: AccountData) {
   savedSpotsStore.set({ statuses, lists })
   favouriteVibesStore.set(favouriteVibes)
   homeStore.set(home)
+  myPlacesStore.set(myPlaces)
 }
 
 export function clearLocalData() {
   savedSpotsStore.set(savedSpotsStore.emptyValue)
   favouriteVibesStore.set(favouriteVibesStore.emptyValue)
   homeStore.set(homeStore.emptyValue)
+  myPlacesStore.set(myPlacesStore.emptyValue)
 }

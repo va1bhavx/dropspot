@@ -10,7 +10,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { openList } from "@/hooks/use-collections"
-import { usePlaces } from "@/hooks/use-places"
+import { useAllPlaces } from "@/hooks/use-all-places"
 import { findPlaces } from "@/lib/places"
 import type { SpotList } from "@/lib/local-data"
 import { formatSpotCount } from "@/lib/saved-spots"
@@ -22,7 +22,7 @@ interface ListOverviewProps {
 }
 
 export default function ListOverview({ lists }: ListOverviewProps) {
-  const allPlaces = usePlaces()
+  const allPlaces = useAllPlaces()
 
   if (lists.length === 0) {
     return (

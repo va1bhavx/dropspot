@@ -13,11 +13,17 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { canManageTeam, ROLE_LABELS, type AdminRole } from "@/lib/admin-roles"
+import {
+  canManageTeam,
+  canPublish,
+  ROLE_LABELS,
+  type AdminRole,
+} from "@/lib/admin-roles"
 import {
   ArrowLeft01Icon,
   Clock01Icon,
   DashboardSquare01Icon,
+  InboxIcon,
   Location01Icon,
   Mail01Icon,
   UserGroupIcon,
@@ -34,6 +40,7 @@ interface AdminSidebarProps {
 const LINKS = [
   { href: "/admin", label: "Home", icon: DashboardSquare01Icon },
   { href: "/admin/places", label: "Places", icon: Location01Icon },
+  { href: "/admin/suggestions", label: "Suggestions", icon: InboxIcon },
   { href: "/admin/history", label: "History", icon: Clock01Icon },
   { href: "/admin/team", label: "Team", icon: UserGroupIcon },
   { href: "/admin/emails", label: "Emails", icon: Mail01Icon },
@@ -42,9 +49,11 @@ const LINKS = [
 export default function AdminSidebar({ name, role }: AdminSidebarProps) {
   const pathname = usePathname()
   const superAdminLinks = ["/admin/team", "/admin/emails"]
-  const links = LINKS.filter(
-    (link) => !superAdminLinks.includes(link.href) || canManageTeam(role)
-  )
+  const links = LINKS.filter((link) => {
+    if (superAdminLinks.includes(link.href)) return canManageTeam(role)
+    if (link.href === "/admin/suggestions") return canPublish(role)
+    return true
+  })
 
   return (
     <Sidebar collapsible="icon">

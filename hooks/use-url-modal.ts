@@ -11,6 +11,7 @@ export type ModalId =
   | "clear-data"
   | "close-place"
   | "set-home"
+  | "decline-suggestion"
 
 const MODAL_PARAM = "modal"
 const TAB_PARAM = "tab"

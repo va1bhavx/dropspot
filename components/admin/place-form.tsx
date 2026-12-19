@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { VIBES } from "@/data/place-filters"
 import type { AdminPlace, PlaceFormOptions } from "@/lib/server/admin-places"
+import type { AdminSuggestion } from "@/lib/server/admin-suggestions"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import AreaField from "./area-field"
@@ -28,6 +29,8 @@ interface PlaceFormProps {
   options: PlaceFormOptions
   /** Contributors can't change a place once it's published */
   isLocked: boolean
+  /** A suggestion to start a new place from */
+  suggestion?: AdminSuggestion
 }
 
 const PRICE_OPTIONS = [1, 2, 3, 4].map((level) => ({
@@ -39,6 +42,7 @@ export default function PlaceForm({
   place,
   options,
   isLocked,
+  suggestion,
 }: PlaceFormProps) {
   const [result, setResult] = useState<ActionResult>({})
   const [isSaving, startSaving] = useTransition()
@@ -48,6 +52,13 @@ export default function PlaceForm({
   const city =
     options.cities.find((item) => item.id === cityId) ?? options.cities[0]
   const errors = result.fieldErrors ?? {}
+  const startPosition = place ?? suggestion
+  // A suggested area is plain text, so use it only if it matches one of ours
+  const suggestedAreaId = options.areas.find(
+    (area) =>
+      area.cityId === cityId &&
+      area.name.toLowerCase() === suggestion?.area?.toLowerCase()
+  )?.id
 
   const errorsFor = (name: string) =>
     errors[name]?.map((message) => ({ message }))
@@ -63,7 +74,13 @@ export default function PlaceForm({
       <Input
         id={`place-${name}`}
         name={name}
-        defaultValue={place ? String(place[name] ?? "") : ""}
+        defaultValue={
+          place
+            ? String(place[name] ?? "")
+            : name === "name"
+              ? (suggestion?.name ?? "")
+              : ""
+        }
         aria-invalid={Boolean(errors[name]) || undefined}
         className="h-9 text-sm"
         {...props}
@@ -85,6 +102,9 @@ export default function PlaceForm({
         })
       }}
     >
+      {suggestion && (
+        <input type="hidden" name="suggestionId" value={suggestion.id} />
+      )}
       <fieldset
         disabled={isLocked || isSaving}
         className="grid gap-6 lg:grid-cols-2"
@@ -114,7 +134,9 @@ export default function PlaceForm({
               // Starts again when the city changes
               key={cityId}
               areas={options.areas.filter((area) => area.cityId === cityId)}
-              defaultValue={place?.cityId === cityId ? place.areaId : undefined}
+              defaultValue={
+                place?.cityId === cityId ? place.areaId : suggestedAreaId
+              }
               errors={errors.areaId}
               newAreaErrors={errors.newAreaName}
             />
@@ -202,8 +224,8 @@ export default function PlaceForm({
           {city && (
             <LocationPicker
               initialPosition={
-                place
-                  ? { lat: place.lat, lng: place.lng }
+                startPosition
+                  ? { lat: startPosition.lat, lng: startPosition.lng }
                   : { lat: city.centerLat, lng: city.centerLng }
               }
               city={{

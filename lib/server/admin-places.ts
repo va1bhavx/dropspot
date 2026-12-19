@@ -15,9 +15,18 @@ import {
 } from "drizzle-orm"
 import { after } from "next/server"
 import { AdminError, requireAdmin } from "./admin-access"
+import {
+  completeSuggestions,
+  markSuggestionDrafted,
+  requireWaitingSuggestion,
+} from "./admin-suggestions"
 import { db } from "./db"
 import { areas, cities, placeChanges, places } from "./db/schema"
-import { emailAuthorAboutPublish, emailEditorsAboutDraft } from "./place-emails"
+import {
+  emailAuthorAboutPublish,
+  emailEditorsAboutDraft,
+  emailSuggestersAboutPublish,
+} from "./place-emails"
 import { refreshPublicPages } from "./refresh-public-pages"
 
 export type PlaceStatus = (typeof places.$inferSelect)["status"]
@@ -181,11 +190,15 @@ async function getNewPlaceId(content: PlaceContent) {
   return id
 }
 
-/** New places always start as drafts. */
-export async function createPlace(input: PlaceInput) {
+/** New places always start as drafts. `suggestionId`: the suggestion it's made from. */
+export async function createPlace(input: PlaceInput, suggestionId?: number) {
   const admin = await requireAdmin()
   const content = await getContent(input)
   const id = await getNewPlaceId(content)
+  if (suggestionId) await requireWaitingSuggestion(suggestionId)
+  const linkSuggestion = suggestionId
+    ? [markSuggestionDrafted(suggestionId, id, admin.id)]
+    : []
 
   await db.batch([
     db.insert(places).values({ id, ...content, status: "draft" }),
@@ -195,6 +208,7 @@ export async function createPlace(input: PlaceInput) {
       action: "created",
       after: content,
     }),
+    ...linkSuggestion,
   ])
   // Editors and super admins see their own drafts already
   if (!canPublish(admin.role)) {
@@ -289,7 +303,11 @@ export async function changePlaceStatus(id: string, change: StatusChange) {
     }),
   ])
   refreshPublicPages(id)
-  if (change === "publish") after(() => emailAuthorAboutPublish(admin, place))
+  if (change === "publish") {
+    const suggesterIds = await completeSuggestions(id)
+    after(() => emailAuthorAboutPublish(admin, place))
+    after(() => emailSuggestersAboutPublish(suggesterIds, place))
+  }
 }
 
 /** Puts a place's details back to how they were before an edit. */

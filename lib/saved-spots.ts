@@ -1,6 +1,9 @@
 import type { SpotStatus } from "@/data/spot-statuses"
 import { saveToAccount } from "./account-sync"
+import { createId } from "./create-id"
 import { savedSpotsStore } from "./local-data"
+import { addMyPlace, forgetMyPlace } from "./my-places"
+import { isMyPlaceId } from "./my-place-rules"
 
 export function saveSpot(placeId: string, status: SpotStatus) {
   const { statuses, lists } = savedSpotsStore.get()
@@ -24,9 +27,12 @@ export function removeSpot(placeId: string) {
     })),
   })
   saveToAccount({ type: "remove-spot", placeId })
+  // Someone's own place exists only as their spot, so it goes too
+  const myPlace = isMyPlaceId(placeId) ? forgetMyPlace(placeId) : null
 
   return () => {
-    saveSpot(placeId, oldStatus)
+    if (myPlace) addMyPlace(myPlace, oldStatus)
+    else saveSpot(placeId, oldStatus)
     oldListIds.forEach((listId) => setSpotInList(listId, placeId, true))
   }
 }
@@ -54,8 +60,7 @@ export function setSpotInList(
 /** Returns the new list's id. */
 export function createList(name: string) {
   const { statuses, lists } = savedSpotsStore.get()
-  // Not crypto.randomUUID, which fails when testing on a phone over http
-  const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+  const id = createId()
   savedSpotsStore.set({
     statuses,
     lists: [...lists, { id, name, placeIds: [] }],

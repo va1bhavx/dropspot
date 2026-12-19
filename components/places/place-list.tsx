@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/item"
 import { useDistanceTo } from "@/hooks/use-distance-to"
 import { openPlace } from "@/hooks/use-selected-place"
-import { formatPrice, type Place } from "@/lib/places"
+import { getPlaceSummary, type Place } from "@/lib/places"
 import { getPlacePath } from "@/lib/seo"
 import Link from "next/link"
 import SpotStatusToggle from "./spot-status-toggle"
@@ -53,7 +53,7 @@ export default function PlaceList({ places }: PlaceListProps) {
                 {place.name}
               </ItemTitle>
               <ItemDescription className="line-clamp-1">
-                {place.area} · {place.type} · {formatPrice(place.priceLevel)}
+                {getPlaceSummary(place)}
                 <PlaceListDistance place={place} />
               </ItemDescription>
             </ItemContent>

@@ -4,7 +4,7 @@ How code is written in this project. It applies to every developer and every AI 
 
 **The goal:** a developer who has never seen this project can open any file, understand it and change it safely, without AI help.
 
-What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md). The plan for showing distances from home or from where someone is, is in [distance-plan.md](distance-plan.md).
+What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md). The plan for showing distances from home or from where someone is, is in [distance-plan.md](distance-plan.md). The plan for adding a spot from a screenshot or a pin is in [add-spot-plan.md](add-spot-plan.md).
 
 ## The main rules
 
@@ -43,7 +43,7 @@ This Next.js version may differ from what you remember. Read the matching guide 
 | `components/emails/` | Emails, written with React Email | `team-invite-email.tsx` |
 | `components/<feature>/` | Components for one feature | `components/add-spot/` |
 | `hooks/` | Reusable React hooks | `use-url-modal.ts` |
-| `lib/` | Plain functions with no React | `spot-link.ts` |
+| `lib/` | Plain functions with no React | `distance.ts` |
 | `lib/server/` | Backend logic. Routes should only call it. | `auth.ts` |
 | `data/` | Fixed lists, such as vibes and page wording | `left-nav-links.ts` |
 
@@ -121,14 +121,17 @@ Don't split so far that a reader must open five files to understand one button.
 
 | File | Its one job |
 |---|---|
-| `components/add-spot/add-spot-modal.tsx` | Joins the pieces and holds the state |
-| `components/add-spot/paste-link-form.tsx` | The link form |
+| `components/add-spot/add-spot-modal.tsx` | Joins the tabs and says what happened |
+| `components/add-spot/find-on-map-form.tsx` | The Find on map steps and their state |
+| `components/add-spot/pin-step.tsx` | The map and "Use my location" |
+| `components/add-spot/search-results.tsx` | The search results |
+| `components/add-spot/new-spot-form.tsx` | Naming the spot |
 | `components/add-spot/drop-screenshot-form.tsx` | The screenshot form |
 | `components/shared/responsive-modal.tsx` | Dialog or bottom sheet |
 | `components/shared/tab-view.tsx` | Tabs from a list |
-| `components/shared/image-dropzone.tsx` | Picking an image |
+| `components/shared/pin-picker-map.tsx` | A map with a pin to drag |
 | `hooks/use-url-modal.ts` | Modal state in the URL |
-| `lib/spot-link.ts` | Checking a link |
+| `hooks/use-map-search.ts` | Searching after a pause in typing |
 
 ## Modals and sheets
 
@@ -197,6 +200,7 @@ Never put private information in the URL.
 - Throw `AdminError` for messages the person may see. Any other error shows a general message.
 - Admin tables go inside `AdminTableFrame`, so they all look the same.
 - Every change to a place is saved in `place_changes`, and every team change in `team_changes`, with who made it. History shows both; only super admins see team changes. Edits can be undone from History.
+- **Suggestions** from people are in `place_suggestions`, read and changed through `lib/server/admin-suggestions.ts` by editors and super admins. A draft made from one is linked by `createPlace(input, suggestionId)`. Publishing it calls `completeSuggestions()`, which turns the person's own spot into the place and emails them. Never show the team who suggested a place.
 - Admin forms use `onSubmit`, not a form `action`, because React empties a form after an action and the person would lose what they typed.
 - Finding a position uses OpenStreetMap's free search in `lib/server/location-search.ts`. Its rules: search only on a button press, at most one search a second, and name the app. See [the Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/). Set `LOCATION_SEARCH_DISABLED=true` to turn it off; dragging the pin still works.
 
@@ -224,6 +228,14 @@ Never put private information in the URL.
 - When the location can't be used, show the message from `data/location-problems.ts`. Every message says what to do next.
 - No paid map, routing or location service. See [distance-plan.md](distance-plan.md).
 
+## Map search
+
+- Add a spot searches places and areas with `/api/map-search`, which calls `searchMap()` in `lib/server/map-search.ts`. It asks Geoapify first, then LocationIQ when Geoapify's free allowance is used up. Both are free plans.
+- Their keys are `GEOAPIFY_API_KEY` and `LOCATIONIQ_API_KEY`, on the server only. Without either, search says it isn't set up, and the pin still works.
+- Search only after 3 letters and a pause in typing, with `useMapSearch()`. Each answer shows its service's credit, which their free plans need.
+- The route allows 30 searches a minute per IP address, counted in memory with `isRateLimited()`. Never store or log the address.
+- The admin's position search is separate, and uses Nominatim (see Admin area).
+
 ## Saved spots and lists
 
 - Read them with `useSavedSpots()`, and change them only with the functions in `lib/saved-spots.ts`.
@@ -235,6 +247,9 @@ Never put private information in the URL.
 - To keep anything else in the browser, use `createBrowserStore` from `lib/browser-store.ts`. If it belongs to the user, add it to `lib/local-data.ts`, so logging out and "Clear my data" remove it too.
 - Wait for `useIsHydrated()` before showing browser data on a page that doesn't read the URL. Otherwise it flashes as empty first.
 - A saved spot is always "Want to go" or "Visited". Lists contain only saved spots.
+- **Places people add themselves** (Add a spot) have ids starting with `mine-`. They live in `my_places`, and in the browser like saved spots. Each one belongs to the spot with the same id, so removing the spot removes the place. Add them only with `addMyPlace()` from `lib/my-places.ts`, and suggest them only with `suggestMyPlace()`, which needs a login.
+- Only their owner sees them, and never in Explore. Where saved spots are shown, read places with `useAllPlaces()`, which adds them to ours. Explore and the admin use `usePlaces()`.
+- An own place has `isOwn` set, an empty `mustTry`, `vibes`, `bestTime` and `tip`, and no public page. Hide what's empty, and don't offer Share.
 - `hooks/use-map-places.ts` decides which pins the map shows on each page.
 
 ## Login

@@ -32,6 +32,12 @@ function toResult(error: unknown): ActionResult {
   return { message: "Something went wrong. Try again." }
 }
 
+/** The suggestion a new place is made from, if any. */
+function readSuggestionId(formData: FormData) {
+  const id = Number(formData.get("suggestionId"))
+  return Number.isInteger(id) && id > 0 ? id : undefined
+}
+
 export async function savePlaceAction(
   placeId: string | null,
   formData: FormData
@@ -47,7 +53,7 @@ export async function savePlaceAction(
   let id = placeId
   try {
     if (placeId) await updatePlace(placeId, input.data)
-    else id = await createPlace(input.data)
+    else id = await createPlace(input.data, readSuggestionId(formData))
   } catch (error) {
     return toResult(error)
   }

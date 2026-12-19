@@ -2,7 +2,7 @@ import { findPlaces } from "@/lib/places"
 import { usePathname, useSearchParams } from "next/navigation"
 import { useCollections } from "./use-collections"
 import { useExplore } from "./use-explore"
-import { usePlaces } from "./use-places"
+import { useAllPlaces } from "./use-all-places"
 import { useSavedSpots } from "./use-saved-spots"
 import { usePlacePageId } from "./use-selected-place"
 
@@ -15,7 +15,7 @@ export function useMapPlaces() {
   const searchParams = useSearchParams()
   const isPlacePage = usePlacePageId() !== undefined
   const explore = useExplore()
-  const allPlaces = usePlaces()
+  const allPlaces = useAllPlaces()
   const collections = useCollections()
   const savedIds = Object.keys(useSavedSpots().statuses)
 

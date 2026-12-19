@@ -3,7 +3,13 @@ import { eq, sql } from "drizzle-orm"
 import type { BatchItem } from "drizzle-orm/batch"
 import type { GuestData } from "./account-changes"
 import { db } from "./db"
-import { collections, collectionSpots, profiles, spots } from "./db/schema"
+import {
+  collections,
+  collectionSpots,
+  myPlaces,
+  profiles,
+  spots,
+} from "./db/schema"
 import { getSaveablePlaceIds } from "./places"
 
 /**
@@ -16,8 +22,10 @@ export async function addGuestData(
   account: AccountData
 ) {
   const saveableIds = await getSaveablePlaceIds(Object.keys(guest.statuses))
+  const guestPlaceIds = new Set(guest.myPlaces.map((place) => place.id))
   const isGuestSpot = (placeId: string) =>
-    placeId in guest.statuses && saveableIds.has(placeId)
+    placeId in guest.statuses &&
+    (saveableIds.has(placeId) || guestPlaceIds.has(placeId))
 
   const newSpots = Object.entries(guest.statuses)
     .filter(([placeId]) => isGuestSpot(placeId))
@@ -54,6 +62,13 @@ export async function addGuestData(
           setWhere: sql`excluded.status = 'visited'`,
         })
     )
+  }
+  // After the spots, because each of these places belongs to its spot
+  const newMyPlaces = guest.myPlaces
+    .filter((place) => isGuestSpot(place.id))
+    .map((place) => ({ userId, ...place }))
+  if (newMyPlaces.length > 0) {
+    steps.push(db.insert(myPlaces).values(newMyPlaces).onConflictDoNothing())
   }
   if (lists.length > 0) {
     steps.push(

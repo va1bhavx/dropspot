@@ -8,6 +8,14 @@ import PlaceLiveEmail, {
   getPlaceLiveSubject,
   type PlaceLiveEmailProps,
 } from "./place-live-email"
+import NewSuggestionEmail, {
+  getNewSuggestionSubject,
+  type NewSuggestionEmailProps,
+} from "./new-suggestion-email"
+import SuggestionLiveEmail, {
+  getSuggestionLiveSubject,
+  type SuggestionLiveEmailProps,
+} from "./suggestion-live-email"
 import TeamInviteEmail, {
   getTeamInviteSubject,
   type TeamInviteEmailProps,
@@ -44,6 +52,17 @@ const live: PlaceLiveEmailProps = {
   placeName: "Cafe Niloufer",
   publisherName: "Arjun",
   placeUrl: `${SITE_URL}${getPlacePath("cafe-niloufer")}`,
+}
+
+const suggestion: NewSuggestionEmailProps = {
+  placeName: "Ram ki Bandi",
+  area: "Abids",
+  reviewUrl: `${ADMIN_URL}/suggestions/1`,
+}
+
+const suggestionLive: SuggestionLiveEmailProps = {
+  placeName: "Ram ki Bandi",
+  placeUrl: `${SITE_URL}${getPlacePath("ram-ki-bandi")}`,
 }
 
 /** Every email, with sample details, for the admin's preview page. */
@@ -89,6 +108,24 @@ export const EMAIL_PREVIEWS = [
     to: SAMPLE_EMAIL,
     subject: getPlaceLiveSubject(live),
     email: <PlaceLiveEmail {...live} />,
+  },
+  {
+    id: "new-suggestion",
+    name: "New suggestion to check",
+    whenSent:
+      "Someone suggests one of their own spots. Goes to every editor and super admin.",
+    to: "editor@example.com",
+    subject: getNewSuggestionSubject(suggestion),
+    email: <NewSuggestionEmail {...suggestion} />,
+  },
+  {
+    id: "suggestion-live",
+    name: "Suggestion is live",
+    whenSent:
+      "A place someone suggested is published. Goes to whoever suggested it.",
+    to: SAMPLE_EMAIL,
+    subject: getSuggestionLiveSubject(suggestionLive),
+    email: <SuggestionLiveEmail {...suggestionLive} />,
   },
 ]
 

@@ -12,6 +12,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core"
 
@@ -84,6 +85,35 @@ export const collections = pgTable(
     createdAt: createdAt(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.id] })]
+)
+
+/**
+ * Places someone added themselves, which aren't on DropSpot. Only they see
+ * them. Each one belongs to their saved spot of the same id, so removing the
+ * spot removes the place too.
+ */
+export const myPlaces = pgTable(
+  "my_places",
+  {
+    userId: uuid("user_id").notNull(),
+    // Starts with "mine-", so it never clashes with DropSpot's place ids
+    id: text().notNull(),
+    name: text().notNull(),
+    lat: doublePrecision().notNull(),
+    lng: doublePrecision().notNull(),
+    area: text(),
+    /** The Reel or post it came from */
+    link: text(),
+    note: text(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.id] }),
+    foreignKey({
+      columns: [table.userId, table.id],
+      foreignColumns: [spots.userId, spots.placeId],
+    }).onDelete("cascade"),
+  ]
 )
 
 /** Which saved spots are in which list. */
@@ -263,6 +293,50 @@ export const teamChanges = pgTable(
     check(
       "team_changes_action_check",
       sql`${table.action} in ('invited', 'role-changed', 'removed')`
+    ),
+  ]
+)
+
+/**
+ * Places people suggested from their own spots, for the team to check. Keeps
+ * a copy of what they sent, so it stays if they change or remove their spot.
+ * Deleting their profile ("Clear my data") deletes their suggestions too.
+ */
+export const placeSuggestions = pgTable(
+  "place_suggestions",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    /** Their own place's id, which starts with "mine-" */
+    myPlaceId: text("my_place_id").notNull(),
+    name: text().notNull(),
+    lat: doublePrecision().notNull(),
+    lng: doublePrecision().notNull(),
+    area: text(),
+    link: text(),
+    // waiting: nobody has looked. drafted: a draft was made from it.
+    // added: that draft was published. declined: the team won't add it.
+    status: text({ enum: ["waiting", "drafted", "added", "declined"] })
+      .notNull()
+      .default("waiting"),
+    /** The draft made from it */
+    placeId: text("place_id").references(() => places.id),
+    // The team member who drafted or declined it. No link to the user table,
+    // as in place_changes.
+    reviewedBy: uuid("reviewed_by"),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    /** Why it was declined. Only the team sees it. */
+    declineReason: text("decline_reason"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    // One suggestion per spot
+    unique("place_suggestions_spot_unique").on(table.userId, table.myPlaceId),
+    check(
+      "place_suggestions_status_check",
+      sql`${table.status} in ('waiting', 'drafted', 'added', 'declined')`
     ),
   ]
 )

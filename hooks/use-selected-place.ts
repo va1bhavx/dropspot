@@ -1,7 +1,7 @@
 import { findPlace } from "@/lib/places"
 import { getPlacePath } from "@/lib/seo"
 import { closeUrl, pushUrl, replaceUrl } from "@/lib/url-state"
-import { usePlaces } from "./use-places"
+import { useAllPlaces } from "./use-all-places"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 
 const PLACE_PARAM = "place"
@@ -28,7 +28,7 @@ export function usePlacePageId() {
 export function useSelectedPlace() {
   const placePageId = usePlacePageId()
   return findPlace(
-    usePlaces(),
+    useAllPlaces(),
     useSearchParams().get(PLACE_PARAM) ?? placePageId ?? null
   )
 }

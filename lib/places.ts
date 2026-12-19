@@ -14,6 +14,10 @@ export interface Place {
   mustTry: string[]
   bestTime: string
   tip: string
+  /** A place this person added themselves, which only they can see */
+  isOwn?: boolean
+  /** The Reel or post someone added their own place from */
+  sourceLink?: string | null
 }
 
 /** Where the map and the home picker start */
@@ -65,8 +69,22 @@ export function formatPrice(priceLevel: number) {
   return "₹".repeat(priceLevel)
 }
 
+/** "Banjara Hills · Cafe · ₹₹", leaving out anything we don't know. */
+export function getPlaceSummary(place: Place) {
+  return [place.area, place.type, formatPrice(place.priceLevel)]
+    .filter(Boolean)
+    .join(" · ")
+}
+
 function getMapsQuery(place: Place) {
+  // Someone's own place may not be on Google Maps, so use its exact pin
+  if (place.isOwn) return `${place.lat},${place.lng}`
   return encodeURIComponent(`${place.name}, ${place.area}, Hyderabad`)
+}
+
+/** Google Maps at an exact pin, for places it may not know by name. */
+export function getPinMapsUrl({ lat, lng }: { lat: number; lng: number }) {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
 }
 
 export function getGoogleMapsUrl(place: Place) {

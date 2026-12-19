@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { formatPrice, getVibeLabel, type Place } from "@/lib/places"
+import { getPlaceSummary, getVibeLabel, type Place } from "@/lib/places"
 import { Cancel01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
@@ -36,9 +36,7 @@ export default function PlaceMapCard({
         <CardTitle>
           {place.emoji} {place.name}
         </CardTitle>
-        <CardDescription>
-          {place.area} · {place.type} · {formatPrice(place.priceLevel)}
-        </CardDescription>
+        <CardDescription>{getPlaceSummary(place)}</CardDescription>
         <CardAction>
           <Button
             variant="ghost"
@@ -51,10 +49,12 @@ export default function PlaceMapCard({
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
-        <p className="truncate">
-          <span className="text-muted-foreground">Must try: </span>
-          {place.mustTry.join(", ")}
-        </p>
+        {place.mustTry.length > 0 && (
+          <p className="truncate">
+            <span className="text-muted-foreground">Must try: </span>
+            {place.mustTry.join(", ")}
+          </p>
+        )}
         <div className="flex items-center gap-1">
           {place.vibes.slice(0, 2).map((vibe) => (
             <Badge key={vibe} variant="secondary">
