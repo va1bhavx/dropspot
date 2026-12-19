@@ -1,8 +1,9 @@
 "use client"
 
 import {
-  inviteTeamMemberAction,
+  changeTeamRoleAction,
   removeTeamMemberAction,
+  type TeamActionResult,
 } from "@/app/admin/team/actions"
 import FormSelect from "@/components/shared/form-select"
 import { Badge } from "@/components/ui/badge"
@@ -15,11 +16,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { TEAM_ROLES, type TeamRole } from "@/lib/admin-roles"
+import { TEAM_ROLES, withArticle, type TeamRole } from "@/lib/admin-roles"
 import { formatDate } from "@/lib/format-date"
 import { useTransition } from "react"
-import { toast } from "sonner"
 import AdminTableFrame from "./admin-table-frame"
+import { showTeamResult } from "./show-team-result"
 
 interface TeamTableProps {
   superAdminEmails: string[]
@@ -37,15 +38,8 @@ export default function TeamTable({
 }: TeamTableProps) {
   const [isChanging, startChanging] = useTransition()
 
-  const run = (
-    change: () => ReturnType<typeof removeTeamMemberAction>,
-    done: string
-  ) =>
-    startChanging(async () => {
-      const result = await change()
-      if (result.message) toast.error(result.message)
-      else toast.success(done)
-    })
+  const run = (change: () => Promise<TeamActionResult>, done: string) =>
+    startChanging(async () => showTeamResult(await change(), done))
 
   return (
     <AdminTableFrame>
@@ -82,8 +76,8 @@ export default function TeamTable({
                   onValueChange={(role) =>
                     run(
                       () =>
-                        inviteTeamMemberAction(member.email, role as TeamRole),
-                      `${member.email} is now ${role === "editor" ? "an editor" : "a contributor"}.`
+                        changeTeamRoleAction(member.email, role as TeamRole),
+                      `${member.email} is now ${withArticle(role as TeamRole)}.`
                     )
                   }
                   className="w-36"

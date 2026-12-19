@@ -1,8 +1,8 @@
-import { desc, eq } from "drizzle-orm"
+import { and, desc, eq } from "drizzle-orm"
 import { requireAdmin } from "./admin-access"
 import { db } from "./db"
 import { authUsers } from "./db/neon-auth"
-import { placeChanges, places } from "./db/schema"
+import { areas, placeChanges, places } from "./db/schema"
 
 /** The latest changes, newest first, with who made them. */
 export async function listPlaceChanges({ limit }: { limit: number }) {
@@ -12,6 +12,8 @@ export async function listPlaceChanges({ limit }: { limit: number }) {
       id: placeChanges.id,
       placeId: placeChanges.placeId,
       placeName: places.name,
+      placeEmoji: places.emoji,
+      areaName: areas.name,
       action: placeChanges.action,
       before: placeChanges.before,
       after: placeChanges.after,
@@ -21,6 +23,10 @@ export async function listPlaceChanges({ limit }: { limit: number }) {
     })
     .from(placeChanges)
     .innerJoin(places, eq(places.id, placeChanges.placeId))
+    .innerJoin(
+      areas,
+      and(eq(areas.cityId, places.cityId), eq(areas.id, places.areaId))
+    )
     .leftJoin(authUsers, eq(authUsers.id, placeChanges.userId))
     .orderBy(desc(placeChanges.id))
     .limit(limit)

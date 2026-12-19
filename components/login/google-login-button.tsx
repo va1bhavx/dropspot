@@ -2,12 +2,20 @@
 
 import { Button } from "@/components/ui/button"
 import { authClient, didAuthSucceed } from "@/lib/auth-client"
+import { getLoginPath } from "@/lib/login-path"
 import { GoogleIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 
-export default function GoogleLoginButton() {
+interface GoogleLoginButtonProps {
+  /** Where to go once Google has logged them in */
+  nextPath: string
+}
+
+export default function GoogleLoginButton({
+  nextPath,
+}: GoogleLoginButtonProps) {
   // Neon Auth adds ?error= when someone cancels or Google turns them away
   const cameBackWithError = useSearchParams().has("error")
   const [isOpening, setIsOpening] = useState(false)
@@ -20,8 +28,8 @@ export default function GoogleLoginButton() {
     const isLeaving = await didAuthSucceed(
       authClient.signIn.social({
         provider: "google",
-        callbackURL: "/profile",
-        errorCallbackURL: "/login",
+        callbackURL: nextPath,
+        errorCallbackURL: getLoginPath(nextPath),
       })
     )
     if (!isLeaving) {

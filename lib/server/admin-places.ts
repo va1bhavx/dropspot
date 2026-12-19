@@ -13,9 +13,11 @@ import {
   or,
   sql,
 } from "drizzle-orm"
+import { after } from "next/server"
 import { AdminError, requireAdmin } from "./admin-access"
 import { db } from "./db"
 import { areas, cities, placeChanges, places } from "./db/schema"
+import { emailAuthorAboutPublish, emailEditorsAboutDraft } from "./place-emails"
 import { refreshPublicPages } from "./refresh-public-pages"
 
 export type PlaceStatus = (typeof places.$inferSelect)["status"]
@@ -194,6 +196,10 @@ export async function createPlace(input: PlaceInput) {
       after: content,
     }),
   ])
+  // Editors and super admins see their own drafts already
+  if (!canPublish(admin.role)) {
+    after(() => emailEditorsAboutDraft(admin, { id, ...content }))
+  }
   return id
 }
 
@@ -283,6 +289,7 @@ export async function changePlaceStatus(id: string, change: StatusChange) {
     }),
   ])
   refreshPublicPages(id)
+  if (change === "publish") after(() => emailAuthorAboutPublish(admin, place))
 }
 
 /** Puts a place's details back to how they were before an edit. */

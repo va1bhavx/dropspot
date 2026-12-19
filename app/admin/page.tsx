@@ -4,7 +4,7 @@ import HistoryTable from "@/components/admin/history-table"
 import { buttonVariants } from "@/components/ui/button"
 import { getAdminUser } from "@/lib/server/admin-access"
 import { getDashboardCounts } from "@/lib/server/admin-places"
-import { listPlaceChanges } from "@/lib/server/place-changes"
+import { listHistory } from "@/lib/server/history"
 import Link from "next/link"
 
 export default async function AdminHomePage() {
@@ -12,9 +12,9 @@ export default async function AdminHomePage() {
   const admin = await getAdminUser()
   if (!admin) return null
 
-  const [counts, changes] = await Promise.all([
+  const [counts, entries] = await Promise.all([
     getDashboardCounts(),
-    listPlaceChanges({ limit: 5 }),
+    listHistory({ limit: 5 }),
   ])
 
   return (
@@ -41,7 +41,7 @@ export default async function AdminHomePage() {
             See all
           </Link>
         </div>
-        <HistoryTable changes={changes} canRestore={false} />
+        <HistoryTable entries={entries} canRestore={false} />
       </section>
     </AdminPage>
   )

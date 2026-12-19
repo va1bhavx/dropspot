@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm"
 import {
   bigint,
+  boolean,
   check,
   doublePrecision,
   foreignKey,
@@ -227,6 +228,29 @@ export const placeChanges = pgTable(
     check(
       "place_changes_action_check",
       sql`${table.action} in ('created', 'edited', 'published', 'closed', 'reopened', 'restored')`
+    ),
+  ]
+)
+
+/** Every change to the team: who was invited, changed or removed, and by whom. */
+export const teamChanges = pgTable(
+  "team_changes",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    // The person who made the change. No link to the user table, as above.
+    userId: uuid("user_id").notNull(),
+    memberEmail: text("member_email").notNull(),
+    action: text({ enum: ["invited", "role-changed", "removed"] }).notNull(),
+    role: text({ enum: ["editor", "contributor"] }).notNull(),
+    previousRole: text("previous_role", { enum: ["editor", "contributor"] }),
+    // Whether the email telling them about it was sent
+    isEmailSent: boolean("is_email_sent").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "team_changes_action_check",
+      sql`${table.action} in ('invited', 'role-changed', 'removed')`
     ),
   ]
 )

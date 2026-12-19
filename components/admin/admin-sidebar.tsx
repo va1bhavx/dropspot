@@ -19,6 +19,7 @@ import {
   Clock01Icon,
   DashboardSquare01Icon,
   Location01Icon,
+  Mail01Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -35,12 +36,14 @@ const LINKS = [
   { href: "/admin/places", label: "Places", icon: Location01Icon },
   { href: "/admin/history", label: "History", icon: Clock01Icon },
   { href: "/admin/team", label: "Team", icon: UserGroupIcon },
+  { href: "/admin/emails", label: "Emails", icon: Mail01Icon },
 ]
 
 export default function AdminSidebar({ name, role }: AdminSidebarProps) {
   const pathname = usePathname()
+  const superAdminLinks = ["/admin/team", "/admin/emails"]
   const links = LINKS.filter(
-    (link) => link.href !== "/admin/team" || canManageTeam(role)
+    (link) => !superAdminLinks.includes(link.href) || canManageTeam(role)
   )
 
   return (

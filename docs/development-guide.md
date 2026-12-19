@@ -40,6 +40,7 @@ This Next.js version may differ from what you remember. Read the matching guide 
 | `components/layout/` | The app frame: sidebar, dock, panels, map | `mobile-dock.tsx` |
 | `components/places/` | Place list, details and save buttons, used by Explore, Collections and the map | `place-list.tsx` |
 | `components/admin/` | The admin area's screens | `place-form.tsx` |
+| `components/emails/` | Emails, written with React Email | `team-invite-email.tsx` |
 | `components/<feature>/` | Components for one feature | `components/add-spot/` |
 | `hooks/` | Reusable React hooks | `use-url-modal.ts` |
 | `lib/` | Plain functions with no React | `spot-link.ts` |
@@ -195,9 +196,22 @@ Never put private information in the URL.
 - Every function in `lib/server/admin-places.ts` and `lib/server/team.ts` starts with `requireAdmin()`. Hiding a button isn't enough: check again on the server.
 - Throw `AdminError` for messages the person may see. Any other error shows a general message.
 - Admin tables go inside `AdminTableFrame`, so they all look the same.
-- Every change to a place is saved in `place_changes` with who made it, so edits can be undone from History.
+- Every change to a place is saved in `place_changes`, and every team change in `team_changes`, with who made it. History shows both; only super admins see team changes. Edits can be undone from History.
 - Admin forms use `onSubmit`, not a form `action`, because React empties a form after an action and the person would lose what they typed.
 - Finding a position uses OpenStreetMap's free search in `lib/server/location-search.ts`. Its rules: search only on a button press, at most one search a second, and name the app. See [the Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/). Set `LOCATION_SEARCH_DISABLED=true` to turn it off; dragging the pin still works.
+
+## Emails
+
+- Emails are React components in `components/emails/`, built with React Email. Every email uses `EmailLayout` and at most one `EmailButton`.
+- Email apps don't understand our theme, so use the hex colours and text styles in `email-theme.ts`, written inline. No Tailwind classes or CSS variables.
+- Each email file exports a function for its subject next to the component.
+- Add every email to `email-previews.tsx` with sample details. Super admins can see them all at `/admin/emails`.
+- Images must use full `https://dropspot.space/...` addresses, because the email is read outside the site.
+- Emails come from `EMAIL_FROM` in `lib/emails.ts`. Nobody reads replies, so never ask people to reply.
+- Send with `sendEmail()` from `lib/server/email.ts`. It needs `RESEND_API_KEY`. It never throws: it returns whether the email was sent, so the change that caused it is always kept.
+- When the person doing something should know whether an email went out, return that and say it (see `show-team-result.ts`). Otherwise send it in `after()` from `next/server`, so it doesn't slow the change down, as `lib/server/place-emails.tsx` does.
+- Send one email per person, so nobody sees the others' addresses.
+- Login codes are sent by Neon Auth, through Resend's SMTP set up in the Neon Console. Their wording comes from Neon, not from `components/emails/`.
 
 ## Saved spots and lists
 
@@ -217,6 +231,7 @@ Never put private information in the URL.
 - In the browser, `authClient.useSession()` from `lib/auth-client.ts` says who is logged in. It's only for choosing what to show.
 - On the server, `auth.getSession()` from `lib/server/auth.ts` says who is asking. Check it in every route that reads or changes someone's data.
 - Wrap login requests in `didAuthSucceed()`, because Neon Auth throws when one fails.
+- To send someone to log in and bring them back, link to `getLoginPath(page)` from `lib/login-path.ts`. After login they return to that page, or to `/profile` by default. `getNextPath()` only allows DropSpot's own pages, so a login link can never send people to another website.
 - People can use DropSpot without logging in, so every page must work for guests.
 - Keys live in `.env.local`. Get them with `neon link`, then add your own `NEON_AUTH_COOKIE_SECRET` (32 characters or more).
 - Keep `@neondatabase/auth` at an exact version while it's in beta, and test login after updating it.

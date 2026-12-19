@@ -87,9 +87,12 @@ export default function PrivacyPage() {
 
       <PrivacySection title="If you help run DropSpot">
         <p>
-          If we invite you to our team, we keep your email address and role. We
+          If we invite you to our team, we keep your email address and role,
+          and a record of when you were invited, changed role or removed. We
           also keep a history of every change you make to a place, with your
-          account and the time, so changes can be checked and undone. When you
+          account and the time, so changes can be checked and undone. We email
+          you when your access changes, when a place you added goes live, and,
+          for editors, when a new place needs checking. When you
           search for a place&apos;s position, the words you type are sent to
           OpenStreetMap.
         </p>
@@ -100,6 +103,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Neon</strong> stores accounts and saved spots in Singapore,
             and handles logging in.
+          </li>
+          <li>
+            <strong>Resend</strong> sends our emails, such as login codes, so it
+            receives your email address and the email&apos;s content.
           </li>
           <li>
             <strong>Google</strong> confirms who you are, if you log in with

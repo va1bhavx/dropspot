@@ -7,7 +7,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { TEAM_ROLES, type TeamRole } from "@/lib/admin-roles"
 import { useState, useTransition } from "react"
-import { toast } from "sonner"
+import { showTeamResult } from "./show-team-result"
 
 export default function TeamInviteForm() {
   const [email, setEmail] = useState("")
@@ -23,8 +23,9 @@ export default function TeamInviteForm() {
         startInviting(async () => {
           const result = await inviteTeamMemberAction(email, role)
           setError(result.fieldErrors?.email?.[0] ?? result.message ?? "")
+          // A problem is shown under the email box instead of in a toast
           if (!result.message) {
-            toast.success(`${email} can use the admin after logging in.`)
+            showTeamResult(result, `Invited ${email}.`)
             setEmail("")
           }
         })
