@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   if (!userId) return pleaseLogIn()
 
   const body: unknown = await request.json().catch(() => null)
-  const change = accountChangeSchema.safeParse(body)
+  const change = await accountChangeSchema.safeParseAsync(body)
   if (!change.success) {
     return Response.json({ error: "We can't save that." }, { status: 400 })
   }

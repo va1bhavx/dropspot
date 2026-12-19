@@ -10,7 +10,8 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { openList } from "@/hooks/use-collections"
-import { getPlaces } from "@/lib/places"
+import { usePlaces } from "@/hooks/use-places"
+import { findPlaces } from "@/lib/places"
 import type { SpotList } from "@/lib/local-data"
 import { formatSpotCount } from "@/lib/saved-spots"
 import { Folder01Icon } from "@hugeicons/core-free-icons"
@@ -21,6 +22,8 @@ interface ListOverviewProps {
 }
 
 export default function ListOverview({ lists }: ListOverviewProps) {
+  const allPlaces = usePlaces()
+
   if (lists.length === 0) {
     return (
       <EmptyState
@@ -33,7 +36,7 @@ export default function ListOverview({ lists }: ListOverviewProps) {
   return (
     <ItemGroup className="gap-2">
       {lists.map((list) => {
-        const [firstPlace] = getPlaces(list.placeIds)
+        const [firstPlace] = findPlaces(allPlaces, list.placeIds)
         return (
           <div key={list.id} role="listitem">
             <Item

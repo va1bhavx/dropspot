@@ -2,9 +2,12 @@ import { sql } from "drizzle-orm"
 import {
   bigint,
   check,
+  doublePrecision,
   foreignKey,
   pgTable,
   primaryKey,
+  real,
+  smallint,
   text,
   timestamp,
   uuid,
@@ -89,5 +92,88 @@ export const collectionSpots = pgTable(
       columns: [table.userId, table.placeId],
       foreignColumns: [spots.userId, spots.placeId],
     }).onDelete("cascade"),
+  ]
+)
+
+/** The cities DropSpot covers. Only "live" ones are shown to people. */
+export const cities = pgTable(
+  "cities",
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    centerLat: doublePrecision("center_lat").notNull(),
+    centerLng: doublePrecision("center_lng").notNull(),
+    zoom: real().notNull(),
+    status: text({ enum: ["draft", "coming-soon", "live"] })
+      .notNull()
+      .default("draft"),
+    position: position(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "cities_status_check",
+      sql`${table.status} in ('draft', 'coming-soon', 'live')`
+    ),
+  ]
+)
+
+/** Each city's areas, so an area is always spelled the same way. */
+export const areas = pgTable(
+  "areas",
+  {
+    cityId: text("city_id")
+      .notNull()
+      .references(() => cities.id),
+    id: text().notNull(),
+    name: text().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.cityId, table.id] })]
+)
+
+/**
+ * The places everyone can see once published. People's spots and lists keep
+ * a place's id, so never change an id or delete a row: mark it "closed".
+ */
+export const places = pgTable(
+  "places",
+  {
+    id: text().primaryKey(),
+    cityId: text("city_id")
+      .notNull()
+      .references(() => cities.id),
+    areaId: text("area_id").notNull(),
+    name: text().notNull(),
+    type: text().notNull(),
+    emoji: text().notNull(),
+    lat: doublePrecision().notNull(),
+    lng: doublePrecision().notNull(),
+    priceLevel: smallint("price_level").notNull(),
+    // Ids from data/place-filters.ts, until vibes get their own table
+    vibes: text().array().notNull().default([]),
+    description: text().notNull(),
+    mustTry: text("must_try").array().notNull().default([]),
+    bestTime: text("best_time").notNull(),
+    tip: text().notNull(),
+    status: text({ enum: ["draft", "published", "closed"] })
+      .notNull()
+      .default("draft"),
+    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+    position: position(),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.cityId, table.areaId],
+      foreignColumns: [areas.cityId, areas.id],
+    }),
+    check(
+      "places_status_check",
+      sql`${table.status} in ('draft', 'published', 'closed')`
+    ),
+    check("places_price_level_check", sql`${table.priceLevel} between 1 and 4`),
   ]
 )

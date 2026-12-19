@@ -8,27 +8,37 @@ import MapSkeleton from "@/components/layout/map-skeleton"
 import AddToListModal from "@/components/collections/add-to-list-modal"
 import EditListModal from "@/components/collections/edit-list-modal"
 import NewListModal from "@/components/collections/new-list-modal"
+import PlacesProvider from "@/components/places/places-provider"
 import ClearDataModal from "@/components/profile/clear-data-modal"
+import { getPublishedPlaces } from "@/lib/server/places"
 import { Suspense } from "react"
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const places = await getPublishedPlaces()
+
   return (
-    <div className="flex h-dvh md:p-2">
-      <div className="relative isolate flex min-w-0 flex-1 overflow-hidden md:rounded-2xl md:border md:border-sidebar-border">
-        <AppLeftSidebar />
-        <RoutePanel>{children}</RoutePanel>
-        <Suspense fallback={<MapSkeleton />}>
-          <MapRender />
+    <PlacesProvider places={places}>
+      <div className="flex h-dvh md:p-2">
+        <div className="relative isolate flex min-w-0 flex-1 overflow-hidden md:rounded-2xl md:border md:border-sidebar-border">
+          <AppLeftSidebar />
+          <RoutePanel>{children}</RoutePanel>
+          <Suspense fallback={<MapSkeleton />}>
+            <MapRender />
+          </Suspense>
+        </div>
+        <AccountSync />
+        <Suspense>
+          <AddSpotModal />
+          <NewListModal />
+          <EditListModal />
+          <AddToListModal />
+          <ClearDataModal />
         </Suspense>
       </div>
-      <AccountSync />
-      <Suspense>
-        <AddSpotModal />
-        <NewListModal />
-        <EditListModal />
-        <AddToListModal />
-        <ClearDataModal />
-      </Suspense>
-    </div>
+    </PlacesProvider>
   )
 }

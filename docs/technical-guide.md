@@ -244,6 +244,8 @@ Add a simple privacy page and a "delete my account" button. Check India's data p
 
 ## 12. The database in simple words
 
+**Update, 19 December 2026:** the plan for places, cities and the admin area is now in [admin-and-cities-plan.md](admin-and-cities-plan.md). It replaces the `places` row below.
+
 | Table | What it stores |
 |---|---|
 | `profiles` | Name, username, photo, area, vibes, email choice |
@@ -285,6 +287,8 @@ The 1,000-user column assumes 5 AI drops per person a month. You'd need to raise
 - Set a budget alert in Google Cloud, and keep the 100-drops-a-day limit. An alert only warns you. The limit is what stops the spending.
 
 ## 14. Backend build order
+
+**Update, 19 December 2026:** the database and login (steps 2 and 4) are done. For places, cities and the admin area, follow section 13 of [admin-and-cities-plan.md](admin-and-cities-plan.md) first. The rest of this table still applies after it.
 
 | Step | Build | You're done when |
 |---|---|---|

@@ -1,4 +1,3 @@
-import mockPlaces from "@/data/mock-places.json"
 import { VIBE_FILTERS, type VibeFilter } from "@/data/place-filters"
 
 export interface Place {
@@ -22,9 +21,6 @@ export interface PlaceFilters {
   vibe: VibeFilter
 }
 
-// Our own picks, shown on Explore. TODO: load them from the database
-export const PLACES: Place[] = mockPlaces
-
 /** Ignores case and accents, so "concu" finds "Conçu". */
 function normalize(text: string) {
   return text
@@ -37,19 +33,24 @@ export function getVibeLabel(vibe: string) {
   return VIBE_FILTERS.find((filter) => filter.value === vibe)?.label ?? vibe
 }
 
-export function getPlace(id: string | null): Place | null {
-  return PLACES.find((place) => place.id === id) ?? null
+export function findPlace(places: Place[], id: string | null) {
+  return places.find((place) => place.id === id) ?? null
 }
 
 /** Keeps the order of the ids and skips any that no longer exist. */
-export function getPlaces(ids: string[]): Place[] {
-  return ids.map(getPlace).filter((place) => place !== null)
+export function findPlaces(places: Place[], ids: string[]) {
+  return ids
+    .map((id) => findPlace(places, id))
+    .filter((place) => place !== null)
 }
 
-export function filterPlaces({ search, vibe }: PlaceFilters): Place[] {
+export function filterPlaces(
+  places: Place[],
+  { search, vibe }: PlaceFilters
+): Place[] {
   const searchText = normalize(search.trim())
 
-  return PLACES.filter((place) => {
+  return places.filter((place) => {
     const matchesVibe = vibe === "all" || place.vibes.includes(vibe)
     const searchable = [place.name, place.area, place.type, ...place.mustTry]
     const matchesSearch = normalize(searchable.join(" ")).includes(searchText)

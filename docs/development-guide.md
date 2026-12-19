@@ -4,7 +4,7 @@ How code is written in this project. It applies to every developer and every AI 
 
 **The goal:** a developer who has never seen this project can open any file, understand it and change it safely, without AI help.
 
-What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md).
+What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md).
 
 ## The main rules
 
@@ -43,7 +43,7 @@ This Next.js version may differ from what you remember. Read the matching guide 
 | `hooks/` | Reusable React hooks | `use-url-modal.ts` |
 | `lib/` | Plain functions with no React | `spot-link.ts` |
 | `lib/server/` | Backend logic. Routes should only call it. | `auth.ts` |
-| `data/` | Fixed lists and sample data | `left-nav-links.ts` |
+| `data/` | Fixed lists, such as vibes and page wording | `left-nav-links.ts` |
 
 Create a folder only when you have a file to put in it.
 
@@ -176,6 +176,14 @@ Never put private information in the URL.
   Its banner, and its place in the sitemap, follow from that. Set `isPrivate` for pages that show someone's own data.
 - Every place has its own page at `/place/<id>`, with its own banner. Share that link, not the address bar's.
 - Banners are components in `components/banners/`. See one at `/banners/explore` or `/banners/places/cafe-niloufer`. They become images when the site is built.
+
+## Places
+
+- Places live in the database, in the `cities`, `areas` and `places` tables. Only published places are shown.
+- On the server, read them with `getPublishedPlaces()` from `lib/server/places.ts`.
+- In the browser, read them with `usePlaces()`. The app layout passes them in through `PlacesProvider`.
+- Never delete a place or change its id, because people's spots and lists keep it. Mark it closed instead.
+- Pages read places when the site is built. Until the admin area can update them, a change in the database needs a new deploy.
 
 ## Saved spots and lists
 

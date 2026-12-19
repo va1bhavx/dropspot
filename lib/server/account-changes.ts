@@ -1,9 +1,11 @@
 import { MAX_FAVOURITE_VIBES, VIBES } from "@/data/place-filters"
 import { SPOT_STATUSES } from "@/data/spot-statuses"
-import { getPlace } from "@/lib/places"
+import { getSaveablePlaceIds } from "./places"
 import { z } from "zod"
 
-const placeId = z.string().refine((id) => getPlace(id) !== null)
+const placeId = z
+  .string()
+  .refine(async (id) => (await getSaveablePlaceIds([id])).has(id))
 const status = z.enum(SPOT_STATUSES.map((item) => item.value))
 const listId = z.string().min(1).max(40)
 const listName = z.string().trim().min(1).max(40)
@@ -11,7 +13,10 @@ const favouriteVibes = z
   .array(z.string().refine((vibe) => VIBES.some((item) => item.value === vibe)))
   .max(MAX_FAVOURITE_VIBES)
 
-/** Every change the browser may ask for. Anything else is refused. */
+/**
+ * Every change the browser may ask for. Anything else is refused.
+ * Some checks read the database, so use `safeParseAsync`.
+ */
 export const accountChangeSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("save-spot"), placeId, status }),
   z.object({ type: z.literal("remove-spot"), placeId }),

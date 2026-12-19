@@ -1,6 +1,7 @@
-import { getPlace } from "@/lib/places"
+import { findPlace } from "@/lib/places"
 import { getPlacePath } from "@/lib/seo"
 import { closeUrl, pushUrl, replaceUrl } from "@/lib/url-state"
+import { usePlaces } from "./use-places"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 
 const PLACE_PARAM = "place"
@@ -26,7 +27,10 @@ export function usePlacePageId() {
 /** The open place, read from the URL. Render the caller inside `<Suspense>`. */
 export function useSelectedPlace() {
   const placePageId = usePlacePageId()
-  return getPlace(useSearchParams().get(PLACE_PARAM) ?? placePageId ?? null)
+  return findPlace(
+    usePlaces(),
+    useSearchParams().get(PLACE_PARAM) ?? placePageId ?? null
+  )
 }
 
 /** What the map's pins do. A place's own page has to move to another page. */

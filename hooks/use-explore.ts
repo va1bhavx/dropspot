@@ -4,6 +4,7 @@ import { filterPlaces, type PlaceFilters } from "@/lib/places"
 import { replaceUrl } from "@/lib/url-state"
 import { useSearchParams } from "next/navigation"
 import { useFavouriteVibes } from "./use-favourite-vibes"
+import { usePlaces } from "./use-places"
 
 const FILTER_PARAMS = { search: "q", vibe: "vibe" } as const
 
@@ -28,6 +29,7 @@ export function clearExploreFilters() {
 export function useExplore() {
   const searchParams = useSearchParams()
   const favouriteVibes = useFavouriteVibes()
+  const allPlaces = usePlaces()
   const vibe = searchParams.get(FILTER_PARAMS.vibe)
 
   const filters: PlaceFilters = {
@@ -37,6 +39,9 @@ export function useExplore() {
 
   return {
     filters,
-    places: sortByFavouriteVibes(filterPlaces(filters), favouriteVibes),
+    places: sortByFavouriteVibes(
+      filterPlaces(allPlaces, filters),
+      favouriteVibes
+    ),
   }
 }

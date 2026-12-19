@@ -1,7 +1,8 @@
-import { getPlaces } from "@/lib/places"
+import { findPlaces } from "@/lib/places"
 import { usePathname, useSearchParams } from "next/navigation"
 import { useCollections } from "./use-collections"
 import { useExplore } from "./use-explore"
+import { usePlaces } from "./use-places"
 import { useSavedSpots } from "./use-saved-spots"
 import { usePlacePageId } from "./use-selected-place"
 
@@ -14,6 +15,7 @@ export function useMapPlaces() {
   const searchParams = useSearchParams()
   const isPlacePage = usePlacePageId() !== undefined
   const explore = useExplore()
+  const allPlaces = usePlaces()
   const collections = useCollections()
   const savedIds = Object.keys(useSavedSpots().statuses)
 
@@ -27,7 +29,7 @@ export function useMapPlaces() {
   // Someone with nothing saved sees our picks instead of an empty map
   if (savedIds.length > 0) {
     if (isCollections) places = collections.places
-    if (isProfile) places = getPlaces(savedIds)
+    if (isProfile) places = findPlaces(allPlaces, savedIds)
   }
 
   return {

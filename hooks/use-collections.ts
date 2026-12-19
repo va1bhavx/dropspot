@@ -1,7 +1,8 @@
 import { SPOT_STATUSES, type SpotStatus } from "@/data/spot-statuses"
-import { getPlaces } from "@/lib/places"
+import { findPlaces } from "@/lib/places"
 import { closeUrl, pushUrl, replaceUrl } from "@/lib/url-state"
 import { useSearchParams } from "next/navigation"
+import { usePlaces } from "./use-places"
 import { useSavedSpots } from "./use-saved-spots"
 
 export type CollectionsTab = "spots" | "lists"
@@ -42,6 +43,7 @@ export function closeList() {
 export function useCollections() {
   const searchParams = useSearchParams()
   const { statuses, lists } = useSavedSpots()
+  const allPlaces = usePlaces()
 
   const status = searchParams.get(STATUS_PARAM)
   const statusFilter: StatusFilter =
@@ -64,6 +66,6 @@ export function useCollections() {
     lists,
     openedList,
     savedCount: savedIds.length,
-    places: getPlaces(shownIds),
+    places: findPlaces(allPlaces, shownIds),
   }
 }

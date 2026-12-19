@@ -1,10 +1,10 @@
 import type { AccountData } from "@/lib/local-data"
-import { getPlace } from "@/lib/places"
 import { eq, sql } from "drizzle-orm"
 import type { BatchItem } from "drizzle-orm/batch"
 import type { GuestData } from "./account-changes"
 import { db } from "./db"
 import { collections, collectionSpots, profiles, spots } from "./db/schema"
+import { getSaveablePlaceIds } from "./places"
 
 /**
  * Adds what someone saved before logging in to what their account already has.
@@ -15,8 +15,9 @@ export async function addGuestData(
   guest: GuestData,
   account: AccountData
 ) {
+  const saveableIds = await getSaveablePlaceIds(Object.keys(guest.statuses))
   const isGuestSpot = (placeId: string) =>
-    placeId in guest.statuses && getPlace(placeId) !== null
+    placeId in guest.statuses && saveableIds.has(placeId)
 
   const newSpots = Object.entries(guest.statuses)
     .filter(([placeId]) => isGuestSpot(placeId))
