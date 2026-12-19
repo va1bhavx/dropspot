@@ -39,6 +39,7 @@ This Next.js version may differ from what you remember. Read the matching guide 
 | `components/shared/` | Our own components used by more than one feature | `responsive-modal.tsx` |
 | `components/layout/` | The app frame: sidebar, dock, panels, map | `mobile-dock.tsx` |
 | `components/places/` | Place list, details and save buttons, used by Explore, Collections and the map | `place-list.tsx` |
+| `components/admin/` | The admin area's screens | `place-form.tsx` |
 | `components/<feature>/` | Components for one feature | `components/add-spot/` |
 | `hooks/` | Reusable React hooks | `use-url-modal.ts` |
 | `lib/` | Plain functions with no React | `spot-link.ts` |
@@ -157,7 +158,7 @@ Every modal or sheet must:
    }
    ```
 
-3. Place it in `app/(app)/layout.tsx`, inside `<Suspense>`.
+3. Place it in `app/(app)/layout.tsx`, inside `<Suspense>`. An admin modal goes on its admin page instead, as `close-place-modal.tsx` does.
 4. Open it from any button with `openUrlModal("new-list")`.
 
 Filters, the open place and the open list are kept in the URL too, through `use-explore.ts`, `use-selected-place.ts` and `use-collections.ts` in `hooks/`. They all change the URL with the helpers in `lib/url-state.ts`.
@@ -183,7 +184,20 @@ Never put private information in the URL.
 - On the server, read them with `getPublishedPlaces()` from `lib/server/places.ts`.
 - In the browser, read them with `usePlaces()`. The app layout passes them in through `PlacesProvider`.
 - Never delete a place or change its id, because people's spots and lists keep it. Mark it closed instead.
-- Pages read places when the site is built. Until the admin area can update them, a change in the database needs a new deploy.
+- Pages read places when the site is built. A place published later gets its page and banner on its first visit. Publishing or editing a place in the admin refreshes the public pages with `refreshPublicPages()`, so no deploy is needed.
+
+## Admin area
+
+- The admin lives at `/admin`. It isn't linked from the app and search engines are told to skip it.
+- **Super admins** are set by the `SUPER_ADMIN_EMAILS` environment variable (emails separated by commas). Never write an email in the code, because the repo is public.
+- Super admins invite **editors** (add, edit and publish anything) and **contributors** (add drafts and edit their drafts) on the Team screen. The rules are in `lib/admin-roles.ts`.
+- Only someone whose email is verified gets in, because access is given by email.
+- Every function in `lib/server/admin-places.ts` and `lib/server/team.ts` starts with `requireAdmin()`. Hiding a button isn't enough: check again on the server.
+- Throw `AdminError` for messages the person may see. Any other error shows a general message.
+- Admin tables go inside `AdminTableFrame`, so they all look the same.
+- Every change to a place is saved in `place_changes` with who made it, so edits can be undone from History.
+- Admin forms use `onSubmit`, not a form `action`, because React empties a form after an action and the person would lose what they typed.
+- Finding a position uses OpenStreetMap's free search in `lib/server/location-search.ts`. Its rules: search only on a button press, at most one search a second, and name the app. See [the Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/). Set `LOCATION_SEARCH_DISABLED=true` to turn it off; dragging the pin still works.
 
 ## Saved spots and lists
 
@@ -244,6 +258,7 @@ Never put private information in the URL.
 - Check every screen in both light and dark mode.
 - Write mobile styles first, then add `md:` for bigger screens. `md` (48rem) is where the layout changes.
 - Join conditional classes with `cn` from `@/lib/utils`.
+- Scrollbars are hidden everywhere by `app/globals.css`, but scrolling still works. Don't add scrollbar styles of your own.
 
 ## Every screen must handle
 

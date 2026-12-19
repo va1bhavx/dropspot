@@ -2,9 +2,9 @@ import PlaceBanner from "@/components/banners/place-banner"
 import { createBannerImage, getBannerLogo } from "@/lib/server/banner-image"
 import { getPublishedPlace, getPublishedPlaces } from "@/lib/server/places"
 
-// The banners are made once, when the site is built
+// Made when the site is built, or on first visit for newer places, then
+// kept. Publishing a change refreshes them.
 export const dynamic = "force-static"
-export const dynamicParams = false
 
 export async function generateStaticParams() {
   const places = await getPublishedPlaces()

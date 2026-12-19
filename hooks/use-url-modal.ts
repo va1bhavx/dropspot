@@ -4,7 +4,12 @@ import { useState } from "react"
 
 /** Add an id here for every modal or sheet that should survive a refresh. */
 export type ModalId =
-  "add-spot" | "new-list" | "edit-list" | "add-to-list" | "clear-data"
+  | "add-spot"
+  | "new-list"
+  | "edit-list"
+  | "add-to-list"
+  | "clear-data"
+  | "close-place"
 
 const MODAL_PARAM = "modal"
 const TAB_PARAM = "tab"

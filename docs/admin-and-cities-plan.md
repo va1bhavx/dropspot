@@ -210,10 +210,12 @@ Each step is usable on its own.
 | Step | Build | Done when |
 |---|---|---|
 | 1 ✅ | The `cities`, `areas` and `places` tables, and the 20 places moved into them for Hyderabad | The live site looks the same, but reads from the database |
-| 2 | Admin area: access, roles, team, places table, place form with pin, publishing, history | A contributor adds a draft, an editor publishes it, and it appears on the site within seconds |
+| 2 ✅ | Admin area: access, roles, team, places table, place form with pin, publishing, history | A contributor adds a draft, an editor publishes it, and it appears on the site within seconds |
 | 3 | Categories, the new place details and filters, `/hyderabad` addresses, category and vibe pages | Old links redirect, and a park and a cafe both show correctly |
 | 4 | The Reel engine: admin auto-fill, users' "Add a spot", suggestions and reports | A user's suggestion can be published by an editor in under a minute |
 | 5 | A second city: city list, onboarding, Coming soon | Someone new picks a city and vibes, and sees that city's map |
+
+**Step 2 notes:** there are no Cities or Categories screens yet. A new area is added from the place form. `place_sources` and the live preview of a place move to step 3. Place pages and banners are now made on their first visit, so addresses like `/place/<id>` for new places work without a deploy.
 
 Before step 1, check the 20 sample places, or publish them with "Last checked" empty and check them in the admin.
 
@@ -221,7 +223,7 @@ Before step 1, check the 20 sample places, or publish them with "Last checked" e
 
 - Every admin change is checked again on the server, with the same rules as the form.
 - No user or AI text goes into `innerHTML`. Map pins stay React components placed with `MapMarker`.
-- The change history keeps team members' user ids. Add this to `app/privacy/page.tsx` when step 2 ships.
+- The change history keeps team members' user ids. The privacy page says so.
 - Reports and suggestions store who sent them, so that abuse can be stopped. Add this to the privacy page when step 4 ships.
 - Limit how many suggestions and reports one person can send in a day.
 

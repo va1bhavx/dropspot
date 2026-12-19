@@ -4,9 +4,7 @@ import { getPublishedPlace, getPublishedPlaces } from "@/lib/server/places"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-// Any other id shows the not-found page
-export const dynamicParams = false
-
+// Places published later are made on their first visit, then kept
 export async function generateStaticParams() {
   const places = await getPublishedPlaces()
   return places.map(({ id }) => ({ id }))

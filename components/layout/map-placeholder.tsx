@@ -3,6 +3,7 @@
 import MapMarker from "@/components/map/map-marker"
 import PlaceMapCard from "@/components/map/place-map-card"
 import PlacePin from "@/components/map/place-pin"
+import { MAP_STYLES } from "@/lib/map-styles"
 import type { Place } from "@/lib/places"
 import * as maplibregl from "maplibre-gl"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
@@ -25,11 +26,6 @@ interface CityMapProps {
   initialCenter?: [number, number] // [lng, lat]
   initialZoom?: number
 }
-
-const MAP_STYLES = {
-  light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
-  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
-} as const
 
 // The phone panel in route-panel.tsx is 72dvh tall
 const PHONE_VISIBLE_AREA = 0.28

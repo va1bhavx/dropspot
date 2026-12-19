@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         </Link>
         <h1 className="text-2xl font-medium">Privacy policy</h1>
         <p className="text-sm text-muted-foreground">
-          Last updated: 17 December 2026
+          Last updated: 19 December 2026
         </p>
         <p>
           DropSpot helps you save places in Hyderabad on your own map. We keep
@@ -82,6 +82,16 @@ export default function PrivacyPage() {
           &quot;Add a spot&quot; isn&apos;t finished yet. The links and
           screenshots you choose there stay on your device and aren&apos;t sent
           to us.
+        </p>
+      </PrivacySection>
+
+      <PrivacySection title="If you help run DropSpot">
+        <p>
+          If we invite you to our team, we keep your email address and role. We
+          also keep a history of every change you make to a place, with your
+          account and the time, so changes can be checked and undone. When you
+          search for a place&apos;s position, the words you type are sent to
+          OpenStreetMap.
         </p>
       </PrivacySection>
 

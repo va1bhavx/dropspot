@@ -4,6 +4,7 @@ import {
   check,
   doublePrecision,
   foreignKey,
+  jsonb,
   pgTable,
   primaryKey,
   real,
@@ -175,5 +176,57 @@ export const places = pgTable(
       sql`${table.status} in ('draft', 'published', 'closed')`
     ),
     check("places_price_level_check", sql`${table.priceLevel} between 1 and 4`),
+  ]
+)
+
+/**
+ * People who may use the admin area, by the email they log in with.
+ * Super admins aren't here: they're in the SUPER_ADMIN_EMAILS setting.
+ */
+export const teamMembers = pgTable(
+  "team_members",
+  {
+    email: text().primaryKey(),
+    role: text({ enum: ["editor", "contributor"] }).notNull(),
+    invitedBy: uuid("invited_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "team_members_role_check",
+      sql`${table.role} in ('editor', 'contributor')`
+    ),
+  ]
+)
+
+/** Every change made to a place in the admin area, and who made it. */
+export const placeChanges = pgTable(
+  "place_changes",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    placeId: text("place_id")
+      .notNull()
+      .references(() => places.id),
+    // No link to the user table: the history stays if an account is deleted
+    userId: uuid("user_id").notNull(),
+    action: text({
+      enum: [
+        "created",
+        "edited",
+        "published",
+        "closed",
+        "reopened",
+        "restored",
+      ],
+    }).notNull(),
+    before: jsonb(),
+    after: jsonb().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "place_changes_action_check",
+      sql`${table.action} in ('created', 'edited', 'published', 'closed', 'reopened', 'restored')`
+    ),
   ]
 )

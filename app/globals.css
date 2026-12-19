@@ -157,6 +157,13 @@
   html {
     @apply font-sans;
   }
+  /* Scrollbars are hidden everywhere, but scrolling still works */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Keeps the map controls clear of the mobile dock */
