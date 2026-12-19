@@ -8,6 +8,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
+import { useDistanceTo } from "@/hooks/use-distance-to"
 import { openPlace } from "@/hooks/use-selected-place"
 import { formatPrice, type Place } from "@/lib/places"
 import { getPlacePath } from "@/lib/seo"
@@ -16,6 +17,13 @@ import SpotStatusToggle from "./spot-status-toggle"
 
 interface PlaceListProps {
   places: Place[]
+}
+
+/** " · 2.4 km" at the end of a row, once the person's location is on. */
+function PlaceListDistance({ place }: { place: Place }) {
+  const distance = useDistanceTo(place)
+  if (!distance || distance.isFarAway) return null
+  return <span className="font-medium text-foreground"> · {distance.text}</span>
 }
 
 export default function PlaceList({ places }: PlaceListProps) {
@@ -46,6 +54,7 @@ export default function PlaceList({ places }: PlaceListProps) {
               </ItemTitle>
               <ItemDescription className="line-clamp-1">
                 {place.area} · {place.type} · {formatPrice(place.priceLevel)}
+                <PlaceListDistance place={place} />
               </ItemDescription>
             </ItemContent>
           </Link>

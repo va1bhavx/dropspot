@@ -10,6 +10,7 @@ export type ModalId =
   | "add-to-list"
   | "clear-data"
   | "close-place"
+  | "set-home"
 
 const MODAL_PARAM = "modal"
 const TAB_PARAM = "tab"

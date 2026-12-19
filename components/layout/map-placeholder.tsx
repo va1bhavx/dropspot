@@ -1,10 +1,14 @@
 "use client"
 
+import HomePin from "@/components/map/home-pin"
 import MapMarker from "@/components/map/map-marker"
 import PlaceMapCard from "@/components/map/place-map-card"
 import PlacePin from "@/components/map/place-pin"
+import YouDot from "@/components/map/you-dot"
+import { useCurrentLocation } from "@/hooks/use-current-location"
+import { useHomeLocation } from "@/hooks/use-home-location"
 import { MAP_STYLES } from "@/lib/map-styles"
-import type { Place } from "@/lib/places"
+import { HYDERABAD_CENTER, type Place } from "@/lib/places"
 import * as maplibregl from "maplibre-gl"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { Button } from "../ui/button"
@@ -30,7 +34,10 @@ interface CityMapProps {
 // The phone panel in route-panel.tsx is 72dvh tall
 const PHONE_VISIBLE_AREA = 0.28
 
-const HYDERABAD_CENTER: [number, number] = [78.4483, 17.4156]
+const CITY_CENTER: [number, number] = [
+  HYDERABAD_CENTER.lng,
+  HYDERABAD_CENTER.lat,
+]
 
 export function CityMap({
   places,
@@ -41,13 +48,15 @@ export function CityMap({
   isPanelOpen,
   detailsHref,
   openedListId,
-  initialCenter = HYDERABAD_CENTER,
+  initialCenter = CITY_CENTER,
   initialZoom = 12.2,
 }: CityMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const appliedStyleRef = useRef<string | null>(null)
   const [readyMap, setReadyMap] = useState<maplibregl.Map | null>(null)
+  const home = useHomeLocation()
+  const { position: here } = useCurrentLocation()
 
   // 1. Initialize MapLibre once
   useEffect(() => {
@@ -152,6 +161,16 @@ export function CityMap({
         <div className="absolute inset-0">
           <MapSkeleton />
         </div>
+      )}
+      {readyMap && home && (
+        <MapMarker map={readyMap} lat={home.lat} lng={home.lng} anchor="center">
+          <HomePin />
+        </MapMarker>
+      )}
+      {readyMap && here && (
+        <MapMarker map={readyMap} lat={here.lat} lng={here.lng} anchor="center">
+          <YouDot />
+        </MapMarker>
       )}
       {readyMap &&
         places

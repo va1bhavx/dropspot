@@ -5,6 +5,11 @@ import { addGuestData } from "./add-guest-data"
 import { db } from "./db"
 import { collections, collectionSpots, profiles, spots } from "./db/schema"
 
+function getHome(profile?: typeof profiles.$inferSelect) {
+  if (profile?.homeLat == null || profile.homeLng == null) return null
+  return { lat: profile.homeLat, lng: profile.homeLng }
+}
+
 /** Everything one person saved. */
 export async function getAccountData(userId: string): Promise<AccountData> {
   const [profileRows, spotRows, listRows, listSpotRows] = await db.batch([
@@ -38,6 +43,7 @@ export async function getAccountData(userId: string): Promise<AccountData> {
         .map((row) => row.placeId),
     })),
     favouriteVibes: profileRows[0]?.favouriteVibes ?? [],
+    home: getHome(profileRows[0]),
   }
 }
 
@@ -131,6 +137,17 @@ export async function changeAccountData(userId: string, change: AccountChange) {
           target: profiles.userId,
           set: { favouriteVibes },
         })
+    }
+
+    case "set-home": {
+      const home = {
+        homeLat: change.home?.lat ?? null,
+        homeLng: change.home?.lng ?? null,
+      }
+      return db
+        .insert(profiles)
+        .values({ userId, ...home })
+        .onConflictDoUpdate({ target: profiles.userId, set: home })
     }
 
     case "clear":

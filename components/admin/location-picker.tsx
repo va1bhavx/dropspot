@@ -1,15 +1,13 @@
 "use client"
 
 import { searchLocationsAction } from "@/app/admin/places/actions"
+import PinPickerMap from "@/components/shared/pin-picker-map"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { MAP_STYLES } from "@/lib/map-styles"
 import type { LocationResult } from "@/lib/server/location-search"
 import { Search01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import * as maplibregl from "maplibre-gl"
-import { useTheme } from "next-themes"
-import { useEffect, useRef, useState, useTransition } from "react"
+import { useState, useTransition } from "react"
 
 interface LocationPickerProps {
   /** Where the pin starts */
@@ -26,53 +24,13 @@ export default function LocationPicker({
   initialPosition,
   city,
 }: LocationPickerProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<maplibregl.Map | null>(null)
-  const markerRef = useRef<maplibregl.Marker | null>(null)
   const [position, setPosition] = useState(initialPosition)
   const [query, setQuery] = useState("")
   const [results, setResults] = useState<LocationResult[] | null>(null)
   const [message, setMessage] = useState("")
   const [isSearching, startSearching] = useTransition()
-  const { resolvedTheme } = useTheme()
-
-  useEffect(() => {
-    if (!containerRef.current || mapRef.current) return
-    maplibregl.setWorkerUrl("/maplibre-worker.js")
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: resolvedTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light,
-      center: [initialPosition.lng, initialPosition.lat],
-      zoom: 15,
-    })
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }))
-
-    const marker = new maplibregl.Marker({ draggable: true })
-      .setLngLat([initialPosition.lng, initialPosition.lat])
-      .addTo(map)
-    marker.on("dragend", () => {
-      const { lat, lng } = marker.getLngLat()
-      setPosition({ lat, lng })
-    })
-    // Clicking the map moves the pin there too
-    map.on("click", (event) => {
-      marker.setLngLat(event.lngLat)
-      setPosition({ lat: event.lngLat.lat, lng: event.lngLat.lng })
-    })
-
-    mapRef.current = map
-    markerRef.current = marker
-    return () => {
-      map.remove()
-      mapRef.current = null
-    }
-    // The map is made once. Later changes move the pin instead.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   const moveTo = (result: LocationResult) => {
-    markerRef.current?.setLngLat([result.lng, result.lat])
-    mapRef.current?.flyTo({ center: [result.lng, result.lat], zoom: 17 })
     setPosition({ lat: result.lat, lng: result.lng })
     setResults(null)
   }
@@ -139,10 +97,11 @@ export default function LocationPicker({
         </div>
       )}
 
-      <div
-        ref={containerRef}
-        aria-label="Map. Drag the pin, or click, to set the place's position."
-        className="h-80 overflow-hidden rounded-lg border md:h-96"
+      <PinPickerMap
+        position={position}
+        onPositionChange={setPosition}
+        label="Map. Drag the pin, or click, to set the place's position."
+        className="h-80 md:h-96"
       />
       <p className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
         <span>

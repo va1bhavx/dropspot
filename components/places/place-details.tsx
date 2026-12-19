@@ -1,9 +1,12 @@
 "use client"
 
+import DirectionsLink from "@/components/distance/directions-link"
+import PlaceDistance from "@/components/distance/place-distance"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
+import { useDistanceFrom } from "@/hooks/use-distance-from"
 import { openUrlModal } from "@/hooks/use-url-modal"
 import {
   formatPrice,
@@ -42,6 +45,8 @@ function DetailSection({
 }
 
 export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
+  const hasDirections = useDistanceFrom() !== null
+
   return (
     <article className="flex h-full flex-col gap-3 text-sm">
       <div className="flex justify-between">
@@ -70,6 +75,8 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
               </p>
             </div>
           </header>
+
+          <PlaceDistance place={place} />
 
           <div className="flex flex-wrap gap-1.5">
             {place.vibes.map((vibe) => (
@@ -110,15 +117,22 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
         </div>
       </ScrollArea>
 
-      <a
-        href={getGoogleMapsUrl(place)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(buttonVariants(), "h-10 text-sm")}
-      >
-        <HugeiconsIcon icon={MapsIcon} aria-hidden="true" />
-        Open in Google Maps
-      </a>
+      <div className="flex gap-2">
+        <DirectionsLink place={place} className="flex-1" />
+        <a
+          href={getGoogleMapsUrl(place)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            // Once Directions shows, it's the main button and this one steps back
+            buttonVariants({ variant: hasDirections ? "outline" : "default" }),
+            "h-10 flex-1 text-sm"
+          )}
+        >
+          <HugeiconsIcon icon={MapsIcon} aria-hidden="true" />
+          {hasDirections ? "Google Maps" : "Open in Google Maps"}
+        </a>
+      </div>
     </article>
   )
 }

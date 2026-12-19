@@ -25,7 +25,7 @@ export default function ClearDataModal() {
       open={isOpen}
       onClose={close}
       title="Clear my data?"
-      description={`This removes all your spots, lists and favourite vibes from ${source}. You can't undo it.`}
+      description={`This removes all your spots, lists, favourite vibes and home from ${source}. You can't undo it.`}
     >
       <div className="flex gap-2">
         <Button

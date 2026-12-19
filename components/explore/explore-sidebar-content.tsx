@@ -1,5 +1,6 @@
 "use client"
 
+import DistanceControl from "@/components/distance/distance-control"
 import PlaceList from "@/components/places/place-list"
 import PlacePanel from "@/components/places/place-panel"
 import EmptyState from "@/components/shared/empty-state"
@@ -59,11 +60,14 @@ export default function ExploreSidebarContent() {
       <Separator />
 
       <ScrollArea className="min-h-0 flex-1 **:data-[slot=scroll-area-scrollbar]:hidden">
-        <header className="px-2 pb-2">
-          <h1 className="text-sm font-medium">Our Hyderabad picks</h1>
-          <p className="text-xs text-muted-foreground">
-            Tap the bookmark or tick to start your own map.
-          </p>
+        <header className="flex items-start justify-between gap-2 px-2 pb-2">
+          <div>
+            <h1 className="text-sm font-medium">Our Hyderabad picks</h1>
+            <p className="text-xs text-muted-foreground">
+              Tap the bookmark or tick to start your own map.
+            </p>
+          </div>
+          <DistanceControl />
         </header>
         {places.length > 0 ? (
           <PlaceList places={places} />

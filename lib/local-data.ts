@@ -1,10 +1,11 @@
 import { VIBES } from "@/data/place-filters"
 import { SPOT_STATUSES, type SpotStatus } from "@/data/spot-statuses"
 import { createBrowserStore } from "./browser-store"
+import type { Coordinates } from "./distance"
 
 // What this browser keeps: a guest's only copy, or a copy of the account's data
 // so pages show it at once. To change it, use `saved-spots.ts` and
-// `favourite-vibes.ts`, which also save to the account.
+// `favourite-vibes.ts` and `home-location.ts`, which also save to the account.
 
 export interface SpotList {
   id: string
@@ -20,6 +21,8 @@ export interface SavedSpots {
 
 export interface AccountData extends SavedSpots {
   favouriteVibes: string[]
+  /** Already rounded to about 100 m. Null until they set one. */
+  home: Coordinates | null
 }
 
 function isSavedSpots(data: unknown): data is SavedSpots {
@@ -41,6 +44,13 @@ function isSavedSpots(data: unknown): data is SavedSpots {
   )
 }
 
+function isHome(data: unknown): data is Coordinates | null {
+  if (data === null) return true
+  if (typeof data !== "object") return false
+  const { lat, lng } = data as Partial<Coordinates>
+  return Number.isFinite(lat) && Number.isFinite(lng)
+}
+
 function isVibeList(data: unknown): data is string[] {
   return (
     Array.isArray(data) &&
@@ -60,16 +70,33 @@ export const favouriteVibesStore = createBrowserStore<string[]>(
   isVibeList
 )
 
+export const homeStore = createBrowserStore<Coordinates | null>(
+  "dropspot-home",
+  null,
+  isHome
+)
+
 export function getLocalData(): AccountData {
-  return { ...savedSpotsStore.get(), favouriteVibes: favouriteVibesStore.get() }
+  return {
+    ...savedSpotsStore.get(),
+    favouriteVibes: favouriteVibesStore.get(),
+    home: homeStore.get(),
+  }
 }
 
-export function setLocalData({ statuses, lists, favouriteVibes }: AccountData) {
+export function setLocalData({
+  statuses,
+  lists,
+  favouriteVibes,
+  home,
+}: AccountData) {
   savedSpotsStore.set({ statuses, lists })
   favouriteVibesStore.set(favouriteVibes)
+  homeStore.set(home)
 }
 
 export function clearLocalData() {
   savedSpotsStore.set(savedSpotsStore.emptyValue)
   favouriteVibesStore.set(favouriteVibesStore.emptyValue)
+  homeStore.set(homeStore.emptyValue)
 }

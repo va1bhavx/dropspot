@@ -40,8 +40,8 @@ export default function PrivacyPage() {
 
       <PrivacySection title="If you don't log in">
         <p>
-          Your spots, lists, favourite vibes and theme stay in your browser. We
-          don&apos;t receive them.
+          Your spots, lists, favourite vibes, home and theme stay in your
+          browser. We don&apos;t receive them.
         </p>
       </PrivacySection>
 
@@ -59,6 +59,11 @@ export default function PrivacyPage() {
             <strong>Your spots, lists and favourite vibes,</strong> so you can
             see them on every device. This includes anything you saved in this
             browser before logging in.
+          </li>
+          <li>
+            <strong>Your home, if you set one,</strong> rounded to about 100 m
+            so it doesn&apos;t pinpoint your door. We use it only to show how
+            far places are from it.
           </li>
           <li>
             <strong>Login details,</strong> such as the time, your IP address,
@@ -85,16 +90,32 @@ export default function PrivacyPage() {
         </p>
       </PrivacySection>
 
+      <PrivacySection title="Your location">
+        <p>
+          You can set your home on your profile. It&apos;s rounded to about 100
+          m before it&apos;s saved, in your browser and, if you&apos;re logged
+          in, in your account. Remove it there at any time.
+        </p>
+        <p>
+          If you tap &quot;Use my location&quot; or &quot;Distances&quot;, your
+          browser asks whether to share where you are. We use it only in your
+          browser, to show how far places are. It isn&apos;t stored or sent to
+          us, and it&apos;s forgotten when you close or refresh the page. If you
+          tap &quot;Directions&quot;, Google Maps opens with your location as
+          the starting point. The same goes for your home when distances are
+          measured from it.
+        </p>
+      </PrivacySection>
+
       <PrivacySection title="If you help run DropSpot">
         <p>
-          If we invite you to our team, we keep your email address and role,
-          and a record of when you were invited, changed role or removed. We
-          also keep a history of every change you make to a place, with your
-          account and the time, so changes can be checked and undone. We email
-          you when your access changes, when a place you added goes live, and,
-          for editors, when a new place needs checking. When you
-          search for a place&apos;s position, the words you type are sent to
-          OpenStreetMap.
+          If we invite you to our team, we keep your email address and role, and
+          a record of when you were invited, changed role or removed. We also
+          keep a history of every change you make to a place, with your account
+          and the time, so changes can be checked and undone. We email you when
+          your access changes, when a place you added goes live, and, for
+          editors, when a new place needs checking. When you search for a
+          place&apos;s position, the words you type are sent to OpenStreetMap.
         </p>
       </PrivacySection>
 
@@ -133,7 +154,7 @@ export default function PrivacyPage() {
       <PrivacySection title="Deleting your data">
         <ul>
           <li>
-            To remove your spots, lists and favourite vibes, open{" "}
+            To remove your spots, lists, favourite vibes and home, open{" "}
             <Link href="/profile">your profile</Link> and choose &quot;Clear my
             data&quot;.
           </li>

@@ -31,11 +31,23 @@ const createdAt = () =>
  * One row per account. The first migration links it to Neon Auth's user table,
  * so deleting an account also deletes everything below.
  */
-export const profiles = pgTable("profiles", {
-  userId: uuid("user_id").primaryKey(),
-  favouriteVibes: text("favourite_vibes").array().notNull().default([]),
-  createdAt: createdAt(),
-})
+export const profiles = pgTable(
+  "profiles",
+  {
+    userId: uuid("user_id").primaryKey(),
+    favouriteVibes: text("favourite_vibes").array().notNull().default([]),
+    // Rounded to about 100 m before saving, so it never pinpoints a front door
+    homeLat: doublePrecision("home_lat"),
+    homeLng: doublePrecision("home_lng"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "profiles_home_complete",
+      sql`(${table.homeLat} is null) = (${table.homeLng} is null)`
+    ),
+  ]
+)
 
 const userId = () =>
   uuid("user_id")

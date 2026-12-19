@@ -31,6 +31,11 @@ export default function ProfileSkeleton() {
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-10" />
       </div>
+      <Separator />
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-10" />
+      </div>
     </div>
   )
 }

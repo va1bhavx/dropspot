@@ -77,5 +77,14 @@ export async function addGuestData(
     )
   }
 
+  if (!account.home && guest.home) {
+    steps.push(
+      db
+        .update(profiles)
+        .set({ homeLat: guest.home.lat, homeLng: guest.home.lng })
+        .where(eq(profiles.userId, userId))
+    )
+  }
+
   await db.batch(steps)
 }

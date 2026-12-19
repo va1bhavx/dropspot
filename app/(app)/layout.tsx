@@ -9,6 +9,7 @@ import AddToListModal from "@/components/collections/add-to-list-modal"
 import EditListModal from "@/components/collections/edit-list-modal"
 import NewListModal from "@/components/collections/new-list-modal"
 import PlacesProvider from "@/components/places/places-provider"
+import SetHomeModal from "@/components/distance/set-home-modal"
 import ClearDataModal from "@/components/profile/clear-data-modal"
 import { getPublishedPlaces } from "@/lib/server/places"
 import { Suspense } from "react"
@@ -37,6 +38,7 @@ export default async function AppLayout({
           <EditListModal />
           <AddToListModal />
           <ClearDataModal />
+          <SetHomeModal />
         </Suspense>
       </div>
     </PlacesProvider>

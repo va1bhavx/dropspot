@@ -16,6 +16,9 @@ export interface Place {
   tip: string
 }
 
+/** Where the map and the home picker start */
+export const HYDERABAD_CENTER = { lat: 17.4156, lng: 78.4483 }
+
 export interface PlaceFilters {
   search: string
   vibe: VibeFilter
@@ -62,7 +65,18 @@ export function formatPrice(priceLevel: number) {
   return "₹".repeat(priceLevel)
 }
 
+function getMapsQuery(place: Place) {
+  return encodeURIComponent(`${place.name}, ${place.area}, Hyderabad`)
+}
+
 export function getGoogleMapsUrl(place: Place) {
-  const query = `${place.name}, ${place.area}, Hyderabad`
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+  return `https://www.google.com/maps/search/?api=1&query=${getMapsQuery(place)}`
+}
+
+/** Google Maps' route from a point to the place. A free link, with no API. */
+export function getDirectionsUrl(
+  from: { lat: number; lng: number },
+  place: Place
+) {
+  return `https://www.google.com/maps/dir/?api=1&origin=${from.lat.toFixed(5)},${from.lng.toFixed(5)}&destination=${getMapsQuery(place)}`
 }

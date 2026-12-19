@@ -3,12 +3,14 @@
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useFavouriteVibes } from "@/hooks/use-favourite-vibes"
+import { useHomeLocation } from "@/hooks/use-home-location"
 import { useIsHydrated } from "@/hooks/use-is-hydrated"
 import { useSavedSpots } from "@/hooks/use-saved-spots"
 import { openUrlModal } from "@/hooks/use-url-modal"
 import { authClient } from "@/lib/auth-client"
 import Link from "next/link"
 import FavouriteVibes from "./favourite-vibes"
+import HomeLocation from "./home-location"
 import LogOutButton from "./log-out-button"
 import LoginCard from "./login-card"
 import ProfileHeader from "./profile-header"
@@ -22,13 +24,15 @@ export default function ProfileContent() {
   const { data: session, isPending } = authClient.useSession()
   const savedSpots = useSavedSpots()
   const favouriteVibes = useFavouriteVibes()
+  const home = useHomeLocation()
 
   if (!isHydrated || isPending) return <ProfileSkeleton />
 
   const hasData =
     Object.keys(savedSpots.statuses).length > 0 ||
     savedSpots.lists.length > 0 ||
-    favouriteVibes.length > 0
+    favouriteVibes.length > 0 ||
+    home !== null
 
   return (
     <div className="flex flex-col gap-5">
@@ -39,6 +43,8 @@ export default function ProfileContent() {
       <Separator />
       <FavouriteVibes favouriteVibes={favouriteVibes} />
       <Separator />
+      <HomeLocation isLoggedIn={Boolean(session)} />
+      <Separator />
       <ThemePicker />
 
       {hasData && (
@@ -46,7 +52,7 @@ export default function ProfileContent() {
           <Separator />
           <ProfileSection
             title="Your data"
-            description={`Remove your spots, lists and favourite vibes from ${session ? "your account" : "this device"}.`}
+            description={`Remove your spots, lists, favourite vibes and home from ${session ? "your account" : "this device"}.`}
           >
             <Button
               variant="destructive"

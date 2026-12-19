@@ -4,7 +4,7 @@ How code is written in this project. It applies to every developer and every AI 
 
 **The goal:** a developer who has never seen this project can open any file, understand it and change it safely, without AI help.
 
-What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md).
+What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md). The plan for showing distances from home or from where someone is, is in [distance-plan.md](distance-plan.md).
 
 ## The main rules
 
@@ -212,6 +212,17 @@ Never put private information in the URL.
 - When the person doing something should know whether an email went out, return that and say it (see `show-team-result.ts`). Otherwise send it in `after()` from `next/server`, so it doesn't slow the change down, as `lib/server/place-emails.tsx` does.
 - Send one email per person, so nobody sees the others' addresses.
 - Login codes are sent by Neon Auth, through Resend's SMTP set up in the Neon Console. Their wording comes from Neon, not from `components/emails/`.
+
+## Distances
+
+- Distances are straight lines, worked out in the browser with `getDistanceKm()` and shown with `formatDistance()` from `lib/distance.ts`. Always say "in a straight line" where there's room. For the real route, link to Google Maps with `getDirectionsUrl()`.
+- Someone's current location lives only in memory, in `lib/current-location.ts`. Never store it or send it to our server. Read it with `useCurrentLocation()`, and a place's distance with `useDistanceTo(place)`.
+- A home is kept like saved spots: in the browser, and in the account when logged in. Change it only with `setHome()` and `removeHome()` from `lib/home-location.ts`, which round it to about 100 m. Read it with `useHomeLocation()`.
+- Whether distances are measured from home or from here is chosen with `DistanceFromSwitch`. Screens read the result with `useDistanceFrom()` or `useDistanceTo(place)`, never by checking home and location themselves.
+- Ask for the location only with `requestCurrentLocation()` or `measureFromHere()`, after someone taps a button. Never when a page opens.
+- A map with a draggable pin is `PinPickerMap` in `components/shared/`. The admin and the home picker both use it.
+- When the location can't be used, show the message from `data/location-problems.ts`. Every message says what to do next.
+- No paid map, routing or location service. See [distance-plan.md](distance-plan.md).
 
 ## Saved spots and lists
 
