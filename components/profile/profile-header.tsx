@@ -1,4 +1,8 @@
 import UserAvatar from "@/components/shared/user-avatar"
+import { buttonVariants } from "@/components/ui/button"
+import { Settings02Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+import Link from "next/link"
 
 interface ProfileHeaderProps {
   /** Leave out for someone who hasn't logged in */
@@ -9,7 +13,7 @@ export default function ProfileHeader({ user }: ProfileHeaderProps) {
   return (
     <header className="flex items-center gap-3">
       <UserAvatar user={user} className="size-12" />
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         {/* People who log in with an email code have no name yet */}
         <h1 className="truncate text-base font-medium">
           {user ? user.name || user.email : "Guest"}
@@ -23,6 +27,14 @@ export default function ProfileHeader({ user }: ProfileHeaderProps) {
           </p>
         )}
       </div>
+      <Link
+        href="/settings"
+        aria-label="Settings"
+        title="Settings"
+        className={buttonVariants({ variant: "outline", size: "icon-lg" })}
+      >
+        <HugeiconsIcon icon={Settings02Icon} aria-hidden="true" />
+      </Link>
     </header>
   )
 }

@@ -1,6 +1,7 @@
 import { accountChangeSchema } from "@/lib/server/account-changes"
 import { changeAccountData, getAccountData } from "@/lib/server/account-data"
 import { auth } from "@/lib/server/auth"
+import { deleteAccount } from "@/lib/server/delete-account"
 
 async function getUserId() {
   const { data: session } = await auth.getSession()
@@ -31,4 +32,13 @@ export async function POST(request: Request) {
 
   await changeAccountData(userId, change.data)
   return Response.json(await getAccountData(userId))
+}
+
+/** Deletes the logged-in person's account and everything in it. */
+export async function DELETE() {
+  const userId = await getUserId()
+  if (!userId) return pleaseLogIn()
+
+  await deleteAccount(userId)
+  return new Response(null, { status: 204 })
 }

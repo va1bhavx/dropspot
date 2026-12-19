@@ -17,7 +17,7 @@ import { removeHome } from "@/lib/home-location"
 import { Home01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { toast } from "sonner"
-import ProfileSection from "./profile-section"
+import PageSection from "@/components/shared/page-section"
 
 interface HomeLocationProps {
   isLoggedIn: boolean
@@ -29,7 +29,7 @@ export default function HomeLocation({ isLoggedIn }: HomeLocationProps) {
 
   if (!home) {
     return (
-      <ProfileSection
+      <PageSection
         title="Home"
         description="Set your home to see how far each place is from it."
       >
@@ -41,14 +41,14 @@ export default function HomeLocation({ isLoggedIn }: HomeLocationProps) {
           <HugeiconsIcon icon={Home01Icon} aria-hidden="true" />
           Set your home
         </Button>
-      </ProfileSection>
+      </PageSection>
     )
   }
 
   const areaName = getNearestAreaName(home, places)
 
   return (
-    <ProfileSection
+    <PageSection
       title="Home"
       description={`Saved ${isLoggedIn ? "to your account" : "only on this device"}, rounded to about 100 m.`}
     >
@@ -84,6 +84,6 @@ export default function HomeLocation({ isLoggedIn }: HomeLocationProps) {
           </Button>
         </ItemActions>
       </Item>
-    </ProfileSection>
+    </PageSection>
   )
 }

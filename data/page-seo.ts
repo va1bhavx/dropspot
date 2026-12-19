@@ -43,9 +43,27 @@ export const PAGE_SEO = {
   profile: {
     path: "/profile",
     title: "Your profile",
-    description: "Your saved spots, favourite vibes and settings on DropSpot.",
+    description: "Your saved spots, favourite vibes and home on DropSpot.",
     bannerTitle: "Your own map of Hyderabad",
     bannerEmojis: ["👋", "📍", "⭐"],
+    isPrivate: true,
+  },
+  settings: {
+    path: "/settings",
+    title: "Settings",
+    description:
+      "Choose your theme and emails, download or clear your data, and manage your DropSpot account.",
+    bannerTitle: "Your DropSpot settings",
+    bannerEmojis: ["⚙️", "✉️", "🔒"],
+    isPrivate: true,
+  },
+  feedback: {
+    path: "/feedback",
+    title: "Feedback",
+    description:
+      "Report a bug or share an idea for DropSpot, and see what the team is working on.",
+    bannerTitle: "Help us make DropSpot better",
+    bannerEmojis: ["🐞", "💡", "🚀"],
     isPrivate: true,
   },
   login: {
@@ -63,6 +81,14 @@ export const PAGE_SEO = {
     description: "What DropSpot keeps about you, why, and how to delete it.",
     bannerTitle: "Your privacy on DropSpot",
     bannerEmojis: ["🔒", "🛡️", "🗑️"],
+  },
+  terms: {
+    path: "/terms",
+    title: "Terms of use",
+    description:
+      "The rules for using DropSpot, and for the places, suggestions and feedback you send us.",
+    bannerTitle: "DropSpot's terms of use",
+    bannerEmojis: ["📜", "🤝", "📍"],
   },
 } satisfies Record<string, PageSeo>
 

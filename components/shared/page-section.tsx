@@ -1,14 +1,15 @@
-interface ProfileSectionProps {
+interface PageSectionProps {
   title: string
   description: string
   children: React.ReactNode
 }
 
-export default function ProfileSection({
+/** A titled section of a page, as on Profile and Settings. */
+export default function PageSection({
   title,
   description,
   children,
-}: ProfileSectionProps) {
+}: PageSectionProps) {
   return (
     <section className="flex flex-col gap-3">
       <div>

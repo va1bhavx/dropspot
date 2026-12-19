@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { FEEDBACK_STATUSES, FEEDBACK_TYPES } from "@/lib/feedback-rules"
 import {
   bigint,
   boolean,
@@ -40,6 +41,13 @@ export const profiles = pgTable(
     // Rounded to about 100 m before saving, so it never pinpoints a front door
     homeLat: doublePrecision("home_lat"),
     homeLng: doublePrecision("home_lng"),
+    // Changed in Settings. Emails the team needs for their role aren't switches.
+    emailSuggestionUpdates: boolean("email_suggestion_updates")
+      .notNull()
+      .default(true),
+    emailFeedbackUpdates: boolean("email_feedback_updates")
+      .notNull()
+      .default(true),
     createdAt: createdAt(),
   },
   (table) => [
@@ -337,6 +345,69 @@ export const placeSuggestions = pgTable(
     check(
       "place_suggestions_status_check",
       sql`${table.status} in ('waiting', 'drafted', 'added', 'declined')`
+    ),
+  ]
+)
+
+/**
+ * Bug reports and ideas on the Feedback board. Everyone logged in sees them,
+ * without names. Linked to the login in the migration, not to profiles, so
+ * "Clear my data" keeps them and deleting the account removes them.
+ */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: uuid("user_id").notNull(),
+    type: text({ enum: FEEDBACK_TYPES }).notNull(),
+    title: text().notNull(),
+    description: text().notNull(),
+    /** "Anything else", optional */
+    extra: text(),
+    status: text({ enum: FEEDBACK_STATUSES }).notNull().default("new"),
+    /** The team's note from the latest move. Everyone sees it. */
+    latestNote: text("latest_note"),
+    /** Their browser, from the request, to help reproduce bugs. Only the team sees it. */
+    browser: text(),
+    /** Hidden by the team, for spam or personal details. Still in the admin. */
+    isHidden: boolean("is_hidden").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "feedback_type_check",
+      sql`${table.type} in ('bug', 'idea', 'update', 'task')`
+    ),
+    check(
+      "feedback_status_check",
+      sql`${table.status} in ('new', 'in-progress', 'deployed', 'closed')`
+    ),
+  ]
+)
+
+/** Every move, hide and show on the Feedback board, and who did it. */
+export const feedbackChanges = pgTable(
+  "feedback_changes",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    feedbackId: bigint("feedback_id", { mode: "number" })
+      .notNull()
+      .references(() => feedback.id, { onDelete: "cascade" }),
+    // The team member. No link to the user table, as in place_changes.
+    userId: uuid("user_id").notNull(),
+    action: text({ enum: ["moved", "hidden", "shown"] }).notNull(),
+    fromStatus: text("from_status", { enum: FEEDBACK_STATUSES }),
+    toStatus: text("to_status", { enum: FEEDBACK_STATUSES }),
+    note: text(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "feedback_changes_action_check",
+      sql`${table.action} in ('moved', 'hidden', 'shown')`
     ),
   ]
 )

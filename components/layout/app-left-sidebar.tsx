@@ -1,8 +1,16 @@
 "use client"
 
 import { LeftNavLinks } from "@/data/left-nav-links"
+import { useIsTeamMember } from "@/hooks/use-is-team-member"
+import { authClient } from "@/lib/auth-client"
 import { openUrlModal } from "@/hooks/use-url-modal"
-import { PlusFreeIcons, Share01Icon } from "@hugeicons/core-free-icons"
+import {
+  Message01Icon,
+  PlusFreeIcons,
+  Settings02Icon,
+  Share01Icon,
+  UserShield01Icon,
+} from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
 import { Button } from "../ui/button"
@@ -10,6 +18,8 @@ import { usePathname } from "next/navigation"
 
 export default function AppLeftSidebar() {
   const pathname = usePathname()
+  const isTeamMember = useIsTeamMember()
+  const isLoggedIn = Boolean(authClient.useSession().data)
   return (
     <aside className="hidden shrink-0 flex-col overflow-y-auto border-r border-sidebar-border bg-sidebar p-2 md:flex">
       <ul className="flex flex-col gap-2">
@@ -47,7 +57,35 @@ export default function AppLeftSidebar() {
         </button>
       </div>
 
-      <div className="mt-auto border-t pt-3">
+      <div className="mt-auto flex flex-col gap-2 border-t pt-3">
+        {isLoggedIn && (
+          <Link
+            href="/feedback"
+            aria-label="Feedback"
+            title="Feedback"
+            className={`flex items-center rounded-lg p-2 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${pathname === "/feedback" ? "bg-accent" : ""}`}
+          >
+            <HugeiconsIcon icon={Message01Icon} aria-hidden="true" />
+          </Link>
+        )}
+        <Link
+          href="/settings"
+          aria-label="Settings"
+          title="Settings"
+          className={`flex items-center rounded-lg p-2 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${pathname === "/settings" ? "bg-accent" : ""}`}
+        >
+          <HugeiconsIcon icon={Settings02Icon} aria-hidden="true" />
+        </Link>
+        {isTeamMember && (
+          <Link
+            href="/admin"
+            aria-label="Admin"
+            title="Admin"
+            className="flex items-center rounded-lg p-2 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <HugeiconsIcon icon={UserShield01Icon} aria-hidden="true" />
+          </Link>
+        )}
         <Button size="icon-lg" variant="ghost">
           <HugeiconsIcon icon={Share01Icon} />
         </Button>

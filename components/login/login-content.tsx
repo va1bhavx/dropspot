@@ -68,12 +68,10 @@ export default function LoginContent() {
 
       <EmailForm onCodeSent={setCodeSentTo} />
 
-      <Link
-        href="/privacy"
-        className="self-center text-xs text-muted-foreground underline underline-offset-4"
-      >
-        Privacy policy
-      </Link>
+      <p className="text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4">
+        By continuing, you agree to our <Link href="/terms">terms</Link> and{" "}
+        <Link href="/privacy">privacy policy</Link>.
+      </p>
     </div>
   )
 }

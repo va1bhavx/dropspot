@@ -4,7 +4,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { ComputerIcon, Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useTheme } from "next-themes"
-import ProfileSection from "./profile-section"
+import PageSection from "@/components/shared/page-section"
 
 const THEMES = [
   { value: "system", label: "Auto", icon: ComputerIcon },
@@ -16,7 +16,7 @@ export default function ThemePicker() {
   const { theme, setTheme } = useTheme()
 
   return (
-    <ProfileSection
+    <PageSection
       title="Appearance"
       description="Auto follows your device's setting."
     >
@@ -41,6 +41,6 @@ export default function ThemePicker() {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-    </ProfileSection>
+    </PageSection>
   )
 }

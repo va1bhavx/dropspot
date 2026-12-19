@@ -8,6 +8,14 @@ import PlaceLiveEmail, {
   getPlaceLiveSubject,
   type PlaceLiveEmailProps,
 } from "./place-live-email"
+import FeedbackUpdateEmail, {
+  getFeedbackUpdateSubject,
+  type FeedbackUpdateEmailProps,
+} from "./feedback-update-email"
+import NewFeedbackEmail, {
+  getNewFeedbackSubject,
+  type NewFeedbackEmailProps,
+} from "./new-feedback-email"
 import NewSuggestionEmail, {
   getNewSuggestionSubject,
   type NewSuggestionEmailProps,
@@ -63,6 +71,19 @@ const suggestion: NewSuggestionEmailProps = {
 const suggestionLive: SuggestionLiveEmailProps = {
   placeName: "Ram ki Bandi",
   placeUrl: `${SITE_URL}${getPlacePath("ram-ki-bandi")}`,
+}
+
+const newFeedback: NewFeedbackEmailProps = {
+  typeLabel: "Bug",
+  title: "The map doesn't move on my phone",
+  reviewUrl: `${ADMIN_URL}/feedback/1`,
+}
+
+const feedbackUpdate: FeedbackUpdateEmailProps = {
+  title: "The map doesn't move on my phone",
+  statusLabel: "In progress",
+  note: "We found the cause. A fix comes this week.",
+  boardUrl: `${SITE_URL}/feedback`,
 }
 
 /** Every email, with sample details, for the admin's preview page. */
@@ -126,6 +147,24 @@ export const EMAIL_PREVIEWS = [
     to: SAMPLE_EMAIL,
     subject: getSuggestionLiveSubject(suggestionLive),
     email: <SuggestionLiveEmail {...suggestionLive} />,
+  },
+  {
+    id: "new-feedback",
+    name: "New feedback",
+    whenSent:
+      "Someone sends a report on the Feedback board. Goes to every editor and super admin.",
+    to: "editor@example.com",
+    subject: getNewFeedbackSubject(newFeedback),
+    email: <NewFeedbackEmail {...newFeedback} />,
+  },
+  {
+    id: "feedback-update",
+    name: "Feedback moved",
+    whenSent:
+      "The team moves a report to another column. Goes to whoever sent it, unless they turned it off in Settings.",
+    to: SAMPLE_EMAIL,
+    subject: getFeedbackUpdateSubject(feedbackUpdate),
+    email: <FeedbackUpdateEmail {...feedbackUpdate} />,
   },
 ]
 

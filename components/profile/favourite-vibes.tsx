@@ -3,7 +3,7 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { MAX_FAVOURITE_VIBES, VIBES } from "@/data/place-filters"
 import { setFavouriteVibes } from "@/lib/favourite-vibes"
-import ProfileSection from "./profile-section"
+import PageSection from "@/components/shared/page-section"
 
 interface FavouriteVibesProps {
   favouriteVibes: string[]
@@ -15,7 +15,7 @@ export default function FavouriteVibes({
   const isFull = favouriteVibes.length >= MAX_FAVOURITE_VIBES
 
   return (
-    <ProfileSection
+    <PageSection
       title="Favourite vibes"
       description={`Pick up to ${MAX_FAVOURITE_VIBES}. Explore shows matching places first.`}
     >
@@ -38,6 +38,6 @@ export default function FavouriteVibes({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-    </ProfileSection>
+    </PageSection>
   )
 }

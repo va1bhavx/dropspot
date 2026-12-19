@@ -1,51 +1,33 @@
+import LegalPage, { LegalSection } from "@/components/shared/legal-page"
+import { CONTACT_EMAIL } from "@/data/contact"
 import { getPageMetadata } from "@/lib/seo"
 import Link from "next/link"
 
-const CONTACT_EMAIL = "hello.codethat@gmail.com"
-
 export const metadata = getPageMetadata("privacy")
-
-interface PrivacySectionProps {
-  title: string
-  children: React.ReactNode
-}
-
-function PrivacySection({ title, children }: PrivacySectionProps) {
-  return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">{title}</h2>
-      {children}
-    </section>
-  )
-}
 
 // Keep this true: update it, and the date, whenever we store or share something new
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-10 text-base leading-relaxed [&_a]:underline [&_a]:underline-offset-4 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-5">
-      <header className="flex flex-col gap-3">
-        <Link href="/explore" className="self-start text-sm">
-          Back to DropSpot
-        </Link>
-        <h1 className="text-2xl font-medium">Privacy policy</h1>
-        <p className="text-sm text-muted-foreground">
-          Last updated: 19 December 2026
-        </p>
-        <p>
+    <LegalPage
+      title="Privacy policy"
+      updatedOn="19 December 2026"
+      intro={
+        <>
           DropSpot helps you save places in Hyderabad on your own map. We keep
           only what we need to do that. We don&apos;t sell your data, show ads
-          or track you on other websites.
-        </p>
-      </header>
-
-      <PrivacySection title="If you don't log in">
+          or track you on other websites. What you may and may not do on
+          DropSpot is in our <Link href="/terms">terms</Link>.
+        </>
+      }
+    >
+      <LegalSection title="If you don't log in">
         <p>
           Your spots, the places you add, lists, favourite vibes, home and theme
           stay in your browser. We don&apos;t receive them.
         </p>
-      </PrivacySection>
+      </LegalSection>
 
-      <PrivacySection title="If you log in">
+      <LegalSection title="If you log in">
         <p>We keep:</p>
         <ul>
           <li>
@@ -72,6 +54,18 @@ export default function PrivacyPage() {
             added, it&apos;s DropSpot&apos;s place, shown to everyone.
           </li>
           <li>
+            <strong>Feedback you send,</strong> with its title, description,
+            anything else you add and the browser you used. Everyone logged in
+            sees your reports on the Feedback board, without your name. Our team
+            sees your name, email and browser, to look into it and email you
+            when it moves.
+          </li>
+          <li>
+            <strong>Your email choices,</strong> such as whether to email you
+            when a place you suggested is added or a report moves. Change them
+            in Settings.
+          </li>
+          <li>
             <strong>Your home, if you set one,</strong> rounded to about 100 m
             so it doesn&apos;t pinpoint your door. We use it only to show how
             far places are from it.
@@ -82,18 +76,18 @@ export default function PrivacyPage() {
             login. We use these to keep your account secure.
           </li>
         </ul>
-      </PrivacySection>
+      </LegalSection>
 
-      <PrivacySection title="Logging in with Google">
+      <LegalSection title="Logging in with Google">
         <p>
           Google gives us your name, email address and profile photo. We use
           them only to log you in and show your profile. We never see your
           Google password, and we don&apos;t ask for your contacts, emails or
           files.
         </p>
-      </PrivacySection>
+      </LegalSection>
 
-      <PrivacySection title="Adding a spot">
+      <LegalSection title="Adding a spot">
         <p>
           When you search the map in &quot;Add a spot&quot;, the words you type
           go to our server, which asks Geoapify or, if it&apos;s busy,
@@ -105,9 +99,9 @@ export default function PrivacyPage() {
           Reading screenshots isn&apos;t finished yet. A screenshot you choose
           there stays on your device and isn&apos;t sent to us.
         </p>
-      </PrivacySection>
+      </LegalSection>
 
-      <PrivacySection title="Your location">
+      <LegalSection title="Your location">
         <p>
           You can set your home on your profile. It&apos;s rounded to about 100
           m before it&apos;s saved, in your browser and, if you&apos;re logged
@@ -122,9 +116,9 @@ export default function PrivacyPage() {
           the starting point. The same goes for your home when distances are
           measured from it.
         </p>
-      </PrivacySection>
+      </LegalSection>
 
-      <PrivacySection title="If you help run DropSpot">
+      <LegalSection title="If you help run DropSpot">
         <p>
           If we invite you to our team, we keep your email address and role, and
           a record of when you were invited, changed role or removed. We also
@@ -134,9 +128,9 @@ export default function PrivacyPage() {
           editors, when a new place needs checking. When you search for a
           place&apos;s position, the words you type are sent to OpenStreetMap.
         </p>
-      </PrivacySection>
+      </LegalSection>
 
-      <PrivacySection title="Companies that help us run DropSpot">
+      <LegalSection title="Companies that help us run DropSpot">
         <ul>
           <li>
             <strong>Neon</strong> stores accounts and saved spots in Singapore,
@@ -163,32 +157,42 @@ export default function PrivacyPage() {
             you open DropSpot, as every website&apos;s host does.
           </li>
         </ul>
-      </PrivacySection>
+      </LegalSection>
 
-      <PrivacySection title="Cookies">
+      <LegalSection title="Cookies">
         <p>
           We use cookies only to log you in and keep you logged in. We
           don&apos;t use advertising or tracking cookies.
         </p>
-      </PrivacySection>
+      </LegalSection>
 
-      <PrivacySection title="Deleting your data">
+      <LegalSection title="Deleting your data">
         <ul>
           <li>
             To remove your spots, the places you added and suggested, lists,
             favourite vibes and home, open{" "}
-            <Link href="/profile">your profile</Link> and choose &quot;Clear my
-            data&quot;.
+            <Link href="/settings">Settings</Link> and choose &quot;Clear my
+            data&quot;. It keeps your feedback, which isn&apos;t part of your
+            map.
           </li>
           <li>
-            To delete your whole account, or get a copy or correction of your
-            data, email us from the address you log in with.
+            To get a copy of everything we keep, choose &quot;Download my
+            data&quot; in Settings.
+          </li>
+          <li>
+            To delete your whole account, choose &quot;Delete my account&quot;
+            in Settings. It deletes your login and everything saved in it at
+            once, including your feedback. Places you suggested that are already
+            on DropSpot stay.
+          </li>
+          <li>
+            To correct your data, email us from the address you log in with.
           </li>
           <li>Backups may keep deleted data for a short time.</li>
         </ul>
-      </PrivacySection>
+      </LegalSection>
 
-      <PrivacySection title="Changes and questions">
+      <LegalSection title="Changes and questions">
         <p>
           If this policy changes, we&apos;ll update this page and the date at
           the top. For anything else, email{" "}
@@ -197,7 +201,7 @@ export default function PrivacyPage() {
           </a>
           .
         </p>
-      </PrivacySection>
-    </main>
+      </LegalSection>
+    </LegalPage>
   )
 }

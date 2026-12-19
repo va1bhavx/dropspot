@@ -4,7 +4,7 @@ How code is written in this project. It applies to every developer and every AI 
 
 **The goal:** a developer who has never seen this project can open any file, understand it and change it safely, without AI help.
 
-What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md). The plan for showing distances from home or from where someone is, is in [distance-plan.md](distance-plan.md). The plan for adding a spot from a screenshot or a pin is in [add-spot-plan.md](add-spot-plan.md).
+What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md). The plan for showing distances from home or from where someone is, is in [distance-plan.md](distance-plan.md). The plan for adding a spot from a screenshot or a pin is in [add-spot-plan.md](add-spot-plan.md). The plan for the admin link, settings, feedback board and terms is in [settings-feedback-plan.md](settings-feedback-plan.md).
 
 ## The main rules
 
@@ -162,7 +162,7 @@ Every modal or sheet must:
    }
    ```
 
-3. Place it in `app/(app)/layout.tsx`, inside `<Suspense>`. An admin modal goes on its admin page instead, as `close-place-modal.tsx` does.
+3. Place it in `app/(app)/layout.tsx`, inside `<Suspense>`. A modal that only one page opens goes on that page instead, as `close-place-modal.tsx` and `new-feedback-modal.tsx` do.
 4. Open it from any button with `openUrlModal("new-list")`.
 
 Filters, the open place and the open list are kept in the URL too, through `use-explore.ts`, `use-selected-place.ts` and `use-collections.ts` in `hooks/`. They all change the URL with the helpers in `lib/url-state.ts`.
@@ -192,7 +192,7 @@ Never put private information in the URL.
 
 ## Admin area
 
-- The admin lives at `/admin`. It isn't linked from the app and search engines are told to skip it.
+- The admin lives at `/admin`. Search engines are told to skip it. The app links to it only for the team: `useIsTeamMember()` asks `/api/admin-access`, which answers only yes or no, so the super admin list never reaches the browser. The link is only a shortcut: admin pages check access themselves.
 - **Super admins** are set by the `SUPER_ADMIN_EMAILS` environment variable (emails separated by commas). Never write an email in the code, because the repo is public.
 - Super admins invite **editors** (add, edit and publish anything) and **contributors** (add drafts and edit their drafts) on the Team screen. The rules are in `lib/admin-roles.ts`.
 - Only someone whose email is verified gets in, because access is given by email.
@@ -201,6 +201,7 @@ Never put private information in the URL.
 - Admin tables go inside `AdminTableFrame`, so they all look the same.
 - Every change to a place is saved in `place_changes`, and every team change in `team_changes`, with who made it. History shows both; only super admins see team changes. Edits can be undone from History.
 - **Suggestions** from people are in `place_suggestions`, read and changed through `lib/server/admin-suggestions.ts` by editors and super admins. A draft made from one is linked by `createPlace(input, suggestionId)`. Publishing it calls `completeSuggestions()`, which turns the person's own spot into the place and emails them. Never show the team who suggested a place.
+- **Feedback** from people is in `feedback`, shown to everyone logged in at `/feedback` without names, through `lib/server/feedback.ts`. Editors and super admins move and hide reports through `lib/server/admin-feedback.ts`; every move and hide is saved in `feedback_changes`. Never show the public board who sent a report.
 - Admin forms use `onSubmit`, not a form `action`, because React empties a form after an action and the person would lose what they typed.
 - Finding a position uses OpenStreetMap's free search in `lib/server/location-search.ts`. Its rules: search only on a button press, at most one search a second, and name the app. See [the Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/). Set `LOCATION_SEARCH_DISABLED=true` to turn it off; dragging the pin still works.
 
@@ -215,6 +216,7 @@ Never put private information in the URL.
 - Send with `sendEmail()` from `lib/server/email.ts`. It needs `RESEND_API_KEY`. It never throws: it returns whether the email was sent, so the change that caused it is always kept.
 - When the person doing something should know whether an email went out, return that and say it (see `show-team-result.ts`). Otherwise send it in `after()` from `next/server`, so it doesn't slow the change down, as `lib/server/place-emails.tsx` does.
 - Send one email per person, so nobody sees the others' addresses.
+- Emails people can turn off have a column on `profiles`, changed in Settings through `lib/server/email-settings.ts`. Check it before sending, as `emailSuggestersAboutPublish()` does. Emails the team gets because of their role aren't switches.
 - Login codes are sent by Neon Auth, through Resend's SMTP set up in the Neon Console. Their wording comes from Neon, not from `components/emails/`.
 
 ## Distances
@@ -244,7 +246,7 @@ Never put private information in the URL.
   1. Describe it in `lib/server/account-changes.ts`, which refuses anything else.
   2. Handle it in `lib/server/account-data.ts`.
   3. Change the browser's copy, then call `saveToAccount()`, as `lib/saved-spots.ts` does.
-- To keep anything else in the browser, use `createBrowserStore` from `lib/browser-store.ts`. If it belongs to the user, add it to `lib/local-data.ts`, so logging out and "Clear my data" remove it too.
+- To keep anything else in the browser, use `createBrowserStore` from `lib/browser-store.ts`. If it belongs to the user, add it to `lib/local-data.ts`, so logging out, "Clear my data" and "Download my data" include it too.
 - Wait for `useIsHydrated()` before showing browser data on a page that doesn't read the URL. Otherwise it flashes as empty first.
 - A saved spot is always "Want to go" or "Visited". Lists contain only saved spots.
 - **Places people add themselves** (Add a spot) have ids starting with `mine-`. They live in `my_places`, and in the browser like saved spots. Each one belongs to the spot with the same id, so removing the spot removes the place. Add them only with `addMyPlace()` from `lib/my-places.ts`, and suggest them only with `suggestMyPlace()`, which needs a login.
@@ -266,6 +268,7 @@ Never put private information in the URL.
 
 - The tables are in `lib/server/db/schema.ts`. Only files in `lib/server/` may use the database.
 - Take the user's id from the session, never from the request, and use it in every query.
+- A new table about a person must reference `profiles` with `onDelete: "cascade"`. If "Clear my data" should keep its rows, reference Neon Auth's user table instead, added by hand in the migration, as `feedback` does. "Delete my account" (`deleteAccount()` in `lib/server/delete-account.ts`) deletes the Neon Auth login, and relies on that to delete everything else. Add what the table keeps to `getAccountExport()` in `lib/server/account-export.ts`, so "Download my data" includes it.
 - To change a table, edit the schema, then run `pnpm db:generate`. Read the new SQL file in `drizzle/` before you run `pnpm db:migrate`, because that changes the real database.
 - Commit the `drizzle/` folder. Never edit a file in it that has already been run.
 
@@ -314,6 +317,7 @@ Never put private information in the URL.
 - Check user input in the browser for convenience, and **again on the server** for safety.
 - Never put user or AI text into `innerHTML`. Map pins and cards are React components placed with `MapMarker`, so keep them that way.
 - When we store something new about people, or send it to another company, update `app/privacy/page.tsx` in the same change.
+- When people can send or do something new, check `app/terms/page.tsx` still covers it. Both pages use `LegalPage` from `components/shared/legal-page.tsx`; change the "Last updated" date with the wording.
 - Keep secrets in environment variables, and never in code or in a `NEXT_PUBLIC_` variable.
 
 ## Before you finish

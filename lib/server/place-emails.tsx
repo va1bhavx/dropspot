@@ -17,14 +17,14 @@ import { getPlacePath, SITE_URL } from "@/lib/seo"
 import { and, asc, eq, inArray } from "drizzle-orm"
 import { db } from "./db"
 import { authUsers } from "./db/neon-auth"
-import { placeChanges, teamMembers } from "./db/schema"
+import { placeChanges, profiles, teamMembers } from "./db/schema"
 import { sendEmail } from "./email"
 
 // These run after the change is saved (with `after()`), so a slow or failed
 // email never stops the change. Failures are only logged.
 
 /** Every editor's and super admin's email, once each. */
-async function getEditorEmails() {
+export async function getEditorEmails() {
   const editors = await db
     .select({ email: teamMembers.email })
     .from(teamMembers)
@@ -125,7 +125,14 @@ export async function emailSuggestersAboutPublish(
   const people = await db
     .select({ email: authUsers.email })
     .from(authUsers)
-    .where(inArray(authUsers.id, userIds))
+    // Only people who kept "When a place I suggested is added" on in Settings
+    .innerJoin(profiles, eq(profiles.userId, authUsers.id))
+    .where(
+      and(
+        inArray(authUsers.id, userIds),
+        eq(profiles.emailSuggestionUpdates, true)
+      )
+    )
 
   const live = {
     placeName: place.name,

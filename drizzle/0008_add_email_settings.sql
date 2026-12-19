@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "email_suggestion_updates" boolean DEFAULT true NOT NULL;

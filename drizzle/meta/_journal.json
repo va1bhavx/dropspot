@@ -57,6 +57,20 @@
       "when": 1797697553776,
       "tag": "0007_add_place_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797701062704,
+      "tag": "0008_add_email_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797702225526,
+      "tag": "0009_add_feedback",
+      "breakpoints": true
     }
   ]
 }
