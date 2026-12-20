@@ -4,6 +4,8 @@ import type { Metadata } from "next"
 
 export const SITE_NAME = "DropSpot"
 export const SITE_URL = "https://dropspot.space"
+/** The dark square behind the logo, as hex because phones need it that way */
+export const APP_COLOUR = "#18181b"
 export const BANNER_SIZE = { width: 1200, height: 630 }
 
 interface ShareMetadata {
@@ -59,7 +61,7 @@ export function getPlaceMetadata(place: Place): Metadata {
     title: `${place.name}, ${place.area}, Hyderabad`,
     description: `${place.description} Must try: ${place.mustTry.join(", ")}. Best time: ${place.bestTime.toLowerCase()}.`,
     path: getPlacePath(place.id),
-    bannerUrl: `/banners/places/${place.id}`,
+    bannerUrl: getPlaceBannerPath(place.id),
     bannerAlt: `${place.name}, ${place.type} in ${place.area}, Hyderabad`,
   })
 }
@@ -67,6 +69,11 @@ export function getPlaceMetadata(place: Place): Metadata {
 /** The place's own page, which is the link people share. */
 export function getPlacePath(id: string) {
   return `/place/${id}`
+}
+
+/** The picture apps show with the place's link. */
+export function getPlaceBannerPath(id: string) {
+  return `/banners/places/${id}`
 }
 
 /** Describes a place to search engines. See https://schema.org/Place */
@@ -77,7 +84,7 @@ export function getPlaceJsonLd(place: Place) {
     name: place.name,
     description: place.description,
     url: `${SITE_URL}${getPlacePath(place.id)}`,
-    image: `${SITE_URL}/banners/places/${place.id}`,
+    image: `${SITE_URL}${getPlaceBannerPath(place.id)}`,
     address: {
       "@type": "PostalAddress",
       streetAddress: place.area,

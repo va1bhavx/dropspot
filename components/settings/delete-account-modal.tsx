@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { useUrlModal } from "@/hooks/use-url-modal"
 import { authClient, didAuthSucceed } from "@/lib/auth-client"
 import { clearLocalData } from "@/lib/local-data"
+import { turnOffNotifications } from "@/lib/notifications"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -31,6 +32,8 @@ export default function DeleteAccountModal() {
     }
 
     clearLocalData()
+    // The server forgot this device with the account, so the browser should too
+    await turnOffNotifications().catch(console.error)
     // The login is already gone, so this only clears the browser's cookie
     await didAuthSucceed(authClient.signOut())
     // Replace, so Back doesn't reopen this modal on a deleted account

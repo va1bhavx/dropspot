@@ -7,7 +7,7 @@ interface AppErrorProps {
   retry: () => void
 }
 
-/** Shown when the map or the app's frame breaks, so nothing else can be used. */
+/** Shown when the app's frame breaks, so nothing else can be used. */
 export default function AppError({ retry }: AppErrorProps) {
   return (
     <FullPageMessage

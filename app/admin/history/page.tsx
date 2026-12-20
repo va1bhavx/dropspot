@@ -1,17 +1,22 @@
 import AdminPage from "@/components/admin/admin-page"
 import HistoryTable from "@/components/admin/history-table"
+import TablePagination from "@/components/admin/table-pagination"
 import { canManageTeam, canPublish } from "@/lib/admin-roles"
+import { readPageRequest } from "@/lib/pagination"
 import { getAdminUser } from "@/lib/server/admin-access"
 import { listHistory } from "@/lib/server/history"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = { title: "History" }
 
-export default async function AdminHistoryPage() {
+export default async function AdminHistoryPage({
+  searchParams,
+}: PageProps<"/admin/history">) {
   const admin = await getAdminUser()
   if (!admin) return null
 
-  const entries = await listHistory({ limit: 200 })
+  const request = readPageRequest(await searchParams)
+  const { rows, total, page } = await listHistory(request)
 
   return (
     <AdminPage
@@ -19,11 +24,12 @@ export default async function AdminHistoryPage() {
       title="History"
       description={
         canManageTeam(admin.role)
-          ? "The latest 200 changes to places and the team. Editors can undo an edit."
-          : "The latest 200 changes to places. Editors can undo an edit."
+          ? "Every change to places and the team. Editors can undo an edit."
+          : "Every change to places. Editors can undo an edit."
       }
     >
-      <HistoryTable entries={entries} canRestore={canPublish(admin.role)} />
+      <HistoryTable entries={rows} canRestore={canPublish(admin.role)} />
+      <TablePagination page={page} pageSize={request.pageSize} total={total} />
     </AdminPage>
   )
 }

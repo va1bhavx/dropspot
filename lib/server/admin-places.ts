@@ -1,4 +1,5 @@
 import { canEditPlace, canPublish } from "@/lib/admin-roles"
+import { getPageRange, type PageRequest } from "@/lib/pagination"
 import { NEW_AREA, type PlaceInput } from "@/lib/place-input"
 import { toSlug } from "@/lib/slug"
 import {
@@ -27,6 +28,12 @@ import {
   emailEditorsAboutDraft,
   emailSuggestersAboutPublish,
 } from "./place-emails"
+import {
+  notifyAboutNewPlace,
+  notifyAuthorAboutPublish,
+  notifyEditors,
+  notifySuggestersAboutPublish,
+} from "./push-notifications"
 import { refreshPublicPages } from "./refresh-public-pages"
 
 export type PlaceStatus = (typeof places.$inferSelect)["status"]
@@ -62,11 +69,36 @@ export interface AdminPlaceFilters {
   check: "never" | "old" | "all"
 }
 
-export async function listAdminPlaces(filters: AdminPlaceFilters) {
+/** One page of the places that match, the latest edited first. */
+export async function listAdminPlaces(
+  filters: AdminPlaceFilters,
+  request: PageRequest
+) {
   await requireAdmin()
   const search = filters.search.trim()
+  const isInArea = and(
+    eq(areas.cityId, places.cityId),
+    eq(areas.id, places.areaId)
+  )
+  const isMatch = and(
+    search
+      ? or(ilike(places.name, `%${search}%`), ilike(areas.name, `%${search}%`))
+      : undefined,
+    filters.status === "all" ? undefined : eq(places.status, filters.status),
+    filters.check === "never" ? isNull(places.lastCheckedAt) : undefined,
+    filters.check === "old"
+      ? lt(places.lastCheckedAt, SIX_MONTHS_AGO)
+      : undefined
+  )
 
-  return db
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(places)
+    .innerJoin(areas, isInArea)
+    .where(isMatch)
+  const { page, offset } = getPageRange(request, total)
+
+  const rows = await db
     .select({
       id: places.id,
       name: places.name,
@@ -78,28 +110,14 @@ export async function listAdminPlaces(filters: AdminPlaceFilters) {
       updatedAt: places.updatedAt,
     })
     .from(places)
-    .innerJoin(
-      areas,
-      and(eq(areas.cityId, places.cityId), eq(areas.id, places.areaId))
-    )
-    .where(
-      and(
-        search
-          ? or(
-              ilike(places.name, `%${search}%`),
-              ilike(areas.name, `%${search}%`)
-            )
-          : undefined,
-        filters.status === "all"
-          ? undefined
-          : eq(places.status, filters.status),
-        filters.check === "never" ? isNull(places.lastCheckedAt) : undefined,
-        filters.check === "old"
-          ? lt(places.lastCheckedAt, SIX_MONTHS_AGO)
-          : undefined
-      )
-    )
-    .orderBy(desc(places.updatedAt))
+    .innerJoin(areas, isInArea)
+    .where(isMatch)
+    // The id keeps the order fixed, so no row is repeated on the next page
+    .orderBy(desc(places.updatedAt), asc(places.id))
+    .limit(request.pageSize)
+    .offset(offset)
+
+  return { rows, total, page }
 }
 
 export async function getDashboardCounts() {
@@ -213,6 +231,13 @@ export async function createPlace(input: PlaceInput, suggestionId?: number) {
   // Editors and super admins see their own drafts already
   if (!canPublish(admin.role)) {
     after(() => emailEditorsAboutDraft(admin, { id, ...content }))
+    after(() =>
+      notifyEditors({
+        title: `New draft to check: ${content.name}`,
+        body: `${admin.name || admin.email} added it.`,
+        path: `/admin/places/${id}`,
+      })
+    )
   }
   return id
 }
@@ -307,6 +332,13 @@ export async function changePlaceStatus(id: string, change: StatusChange) {
     const suggesterIds = await completeSuggestions(id)
     after(() => emailAuthorAboutPublish(admin, place))
     after(() => emailSuggestersAboutPublish(suggesterIds, place))
+    after(() => notifyAuthorAboutPublish(admin.id, place))
+    after(async () => {
+      // Everyone first, so the personal message is the one that stays on
+      // the suggester's screen
+      await notifyAboutNewPlace(id)
+      await notifySuggestersAboutPublish(suggesterIds, place)
+    })
   }
 }
 

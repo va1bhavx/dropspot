@@ -1,4 +1,4 @@
-import { pgSchema, text, uuid } from "drizzle-orm/pg-core"
+import { boolean, pgSchema, text, uuid } from "drizzle-orm/pg-core"
 
 /**
  * Neon Auth's own user table, for showing who made a change. Only
@@ -9,4 +9,5 @@ export const authUsers = pgSchema("neon_auth").table("user", {
   id: uuid().primaryKey(),
   name: text().notNull(),
   email: text().notNull(),
+  emailVerified: boolean("emailVerified").notNull(),
 })

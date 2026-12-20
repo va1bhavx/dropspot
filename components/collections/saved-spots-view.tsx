@@ -45,7 +45,7 @@ export default function SavedSpotsView({
         onValueChange={setStatusFilter}
       />
       {places.length > 0 ? (
-        <PlaceList places={places} />
+        <PlaceList key={statusFilter} places={places} />
       ) : (
         <EmptyState
           title="Nothing here yet"

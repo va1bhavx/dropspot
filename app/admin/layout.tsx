@@ -24,7 +24,10 @@ export default async function AdminLayout({
 
   return (
     <TooltipProvider>
-      <SidebarProvider>
+      {/* A little narrower than shadcn's 16rem */}
+      <SidebarProvider
+        style={{ "--sidebar-width": "13rem" } as React.CSSProperties}
+      >
         <AdminSidebar name={admin.name} role={admin.role} />
         <SidebarInset>{children}</SidebarInset>
       </SidebarProvider>

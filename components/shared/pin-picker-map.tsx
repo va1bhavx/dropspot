@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import * as maplibregl from "maplibre-gl"
 import { useTheme } from "next-themes"
 import { useEffect, useRef } from "react"
+import ErrorFallback from "./error-fallback"
 
 interface PinPickerMapProps {
   position: Coordinates
@@ -16,8 +17,32 @@ interface PinPickerMapProps {
   className?: string
 }
 
-/** A map with a pin that people drag, or move by tapping the map. */
-export default function PinPickerMap({
+/**
+ * A map with a pin that people drag, or move by tapping the map. Some devices
+ * can't draw it, so always offer another way to set the position too.
+ */
+export default function PinPickerMap(props: PinPickerMapProps) {
+  return (
+    <ErrorFallback
+      fallback={
+        <p
+          role="status"
+          className={cn(
+            "flex items-center justify-center rounded-lg border bg-muted px-6 text-center text-sm text-muted-foreground",
+            props.className
+          )}
+        >
+          The map didn&apos;t load. You can still set the position with the
+          other options here.
+        </p>
+      }
+    >
+      <PinMap {...props} />
+    </ErrorFallback>
+  )
+}
+
+function PinMap({
   position,
   onPositionChange,
   zoom = 15,

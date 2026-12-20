@@ -1,6 +1,7 @@
 "use client"
 
 import EmptyState from "@/components/shared/empty-state"
+import InfiniteList from "@/components/shared/infinite-list"
 import {
   Item,
   ItemContent,
@@ -34,39 +35,43 @@ export default function ListOverview({ lists }: ListOverviewProps) {
   }
 
   return (
-    <ItemGroup className="gap-2">
-      {lists.map((list) => {
-        const [firstPlace] = findPlaces(allPlaces, list.placeIds)
-        return (
-          <div key={list.id} role="listitem">
-            <Item
-              variant="outline"
-              render={
-                <button type="button" onClick={() => openList(list.id)} />
-              }
-              className="flex-nowrap text-left hover:bg-muted"
-            >
-              <ItemMedia className="size-10 rounded-lg bg-muted text-lg">
-                {firstPlace?.emoji ?? (
-                  <HugeiconsIcon
-                    icon={Folder01Icon}
-                    size={18}
-                    aria-hidden="true"
-                  />
-                )}
-              </ItemMedia>
-              <ItemContent className="min-w-0">
-                <ItemTitle className="block max-w-full truncate text-sm">
-                  {list.name}
-                </ItemTitle>
-                <ItemDescription>
-                  {formatSpotCount(list.placeIds.length)}
-                </ItemDescription>
-              </ItemContent>
-            </Item>
-          </div>
-        )
-      })}
-    </ItemGroup>
+    <InfiniteList items={lists}>
+      {(shownLists) => (
+        <ItemGroup className="gap-2">
+          {shownLists.map((list) => {
+            const [firstPlace] = findPlaces(allPlaces, list.placeIds)
+            return (
+              <div key={list.id} role="listitem">
+                <Item
+                  variant="outline"
+                  render={
+                    <button type="button" onClick={() => openList(list.id)} />
+                  }
+                  className="flex-nowrap text-left hover:bg-muted"
+                >
+                  <ItemMedia className="size-10 rounded-lg bg-muted text-lg">
+                    {firstPlace?.emoji ?? (
+                      <HugeiconsIcon
+                        icon={Folder01Icon}
+                        size={18}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </ItemMedia>
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="block max-w-full truncate text-sm">
+                      {list.name}
+                    </ItemTitle>
+                    <ItemDescription>
+                      {formatSpotCount(list.placeIds.length)}
+                    </ItemDescription>
+                  </ItemContent>
+                </Item>
+              </div>
+            )
+          })}
+        </ItemGroup>
+      )}
+    </InfiniteList>
   )
 }

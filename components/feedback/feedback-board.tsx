@@ -1,5 +1,6 @@
 "use client"
 
+import InfiniteList from "@/components/shared/infinite-list"
 import TabView from "@/components/shared/tab-view"
 import {
   FEEDBACK_STATUSES,
@@ -36,13 +37,17 @@ export default function FeedbackBoard({ reports }: FeedbackBoardProps) {
             {EMPTY_COLUMNS[status]}
           </p>
         ) : (
-          <ul className="flex flex-col gap-2">
-            {inColumn.map((report) => (
-              <li key={report.id}>
-                <FeedbackCard report={report} />
-              </li>
-            ))}
-          </ul>
+          <InfiniteList items={inColumn}>
+            {(shownReports) => (
+              <ul className="flex flex-col gap-2">
+                {shownReports.map((report) => (
+                  <li key={report.id}>
+                    <FeedbackCard report={report} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </InfiniteList>
         ),
     }
   })

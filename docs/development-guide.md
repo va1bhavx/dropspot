@@ -126,12 +126,21 @@ Don't split so far that a reader must open five files to understand one button.
 | `components/add-spot/pin-step.tsx` | The map and "Use my location" |
 | `components/add-spot/search-results.tsx` | The search results |
 | `components/add-spot/new-spot-form.tsx` | Naming the spot |
-| `components/add-spot/drop-screenshot-form.tsx` | The screenshot form |
+| `components/add-spot/drop-screenshot-form.tsx` | The screenshot form. Not shown yet: its tab says "Coming soon" |
 | `components/shared/responsive-modal.tsx` | Dialog or bottom sheet |
 | `components/shared/tab-view.tsx` | Tabs from a list |
 | `components/shared/pin-picker-map.tsx` | A map with a pin to drag |
 | `hooks/use-url-modal.ts` | Modal state in the URL |
 | `hooks/use-map-search.ts` | Searching after a pause in typing |
+
+## Long lists
+
+Never show a long list all at once. It starts with 10 items, set by `PAGE_SIZE` in `lib/pagination.ts`.
+
+- **Admin tables** have pages. Read the page and size from the URL with `readPageRequest()`, let the query in `lib/server/` return `{ rows, total, page }`, and put `TablePagination` under the table. `listSuggestions()` is the example to follow. Always finish `orderBy` with the id, or a row can show up on two pages.
+- **Lists in the app, and the feedback boards,** load more while scrolling, with `InfiniteList`. Give it a new `key` when a filter changes, so it starts at 10 again.
+
+`InfiniteList` limits what is drawn, not what is downloaded. The app already has every place, because the map needs them all for its pins.
 
 ## Modals and sheets
 
@@ -182,6 +191,13 @@ Never put private information in the URL.
 - Every place has its own page at `/place/<id>`, with its own banner. Share that link, not the address bar's.
 - Banners are components in `components/banners/`. See one at `/banners/explore` or `/banners/places/cafe-niloufer`. They become images when the site is built.
 
+## Sharing a place
+
+- `SharePlaceButton` opens the phone's own share menu on phones, and `SharePlaceModal` on bigger screens.
+- The message, the invite to DropSpot and the link all come from `getPlaceShare()` in `lib/place-share.ts`, so every app gets the same words. Keep the message short: X allows 280 characters.
+- The apps in the window are listed in `data/share-apps.ts`. Each one is a plain link that opens the app's own post screen, so no app's code or tracking runs on our site. To add an app, add it there.
+- Instagram has no such link, so it's only in the phone's own menu.
+
 ## Places
 
 - Places live in the database, in the `cities`, `areas` and `places` tables. Only published places are shown.
@@ -198,7 +214,7 @@ Never put private information in the URL.
 - Only someone whose email is verified gets in, because access is given by email.
 - Every function in `lib/server/admin-places.ts` and `lib/server/team.ts` starts with `requireAdmin()`. Hiding a button isn't enough: check again on the server.
 - Throw `AdminError` for messages the person may see. Any other error shows a general message.
-- Admin tables go inside `AdminTableFrame`, so they all look the same.
+- Admin tables go inside `AdminTableFrame`, so they all look the same. Under each one goes `TablePagination`.
 - Every change to a place is saved in `place_changes`, and every team change in `team_changes`, with who made it. History shows both; only super admins see team changes. Edits can be undone from History.
 - **Suggestions** from people are in `place_suggestions`, read and changed through `lib/server/admin-suggestions.ts` by editors and super admins. A draft made from one is linked by `createPlace(input, suggestionId)`. Publishing it calls `completeSuggestions()`, which turns the person's own spot into the place and emails them. Never show the team who suggested a place.
 - **Feedback** from people is in `feedback`, shown to everyone logged in at `/feedback` without names, through `lib/server/feedback.ts`. Editors and super admins move and hide reports through `lib/server/admin-feedback.ts`; every move and hide is saved in `feedback_changes`. Never show the public board who sent a report.
@@ -218,6 +234,17 @@ Never put private information in the URL.
 - Send one email per person, so nobody sees the others' addresses.
 - Emails people can turn off have a column on `profiles`, changed in Settings through `lib/server/email-settings.ts`. Check it before sending, as `emailSuggestersAboutPublish()` does. Emails the team gets because of their role aren't switches.
 - Login codes are sent by Neon Auth, through Resend's SMTP set up in the Neon Console. Their wording comes from Neon, not from `components/emails/`.
+
+## Notifications
+
+- Notifications are web push: they arrive when DropSpot is closed. On iPhones they work only after adding DropSpot to the Home Screen.
+- `app/manifest.ts` makes DropSpot installable, and `public/sw.js` shows notifications and opens the right page. `sw.js` is plain JavaScript that the browser runs on its own, so it can't import anything. It keeps no copies of pages.
+- In the browser, use only `lib/notifications.ts` to turn them on or off, and `useNotifications()` to read them. Ask permission only after someone taps a button: a "no" can't be asked again.
+- Each device has its own choices, in `push_devices`. Guests have devices too. `NotificationSync` updates who is logged in on the device, so logging out stops personal notifications there.
+- On the server, add a notification as a function in `lib/server/push-notifications.ts`, check the right `wants…` column, and call it in `after()`, next to the matching email. `sendPush()` never throws, and removes devices that are gone.
+- Anything sent to everyone goes through `notifyEveryone()`, which keeps a record for `/admin/notifications`. New places are announced at most once a day. Don't add more automatic ones lightly: too many make people turn them all off.
+- To add a kind people can turn off: add it to `NotificationChoices`, to `push_devices`, to `push-devices.ts` and to the switches in `notification-settings.tsx`.
+- They need `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (public by design) and `VAPID_PRIVATE_KEY` (secret). Make a pair with `pnpm exec web-push generate-vapid-keys`, with a different pair for production. Never change production's pair: everyone would have to turn notifications on again.
 
 ## Distances
 
@@ -309,7 +336,7 @@ Never put private information in the URL.
 - **Phone and desktop**
 - **Keyboard use:** real `<button>` and `<a>` elements, with visible focus
 - **Screen readers:** a label on every input and on every icon-only button
-- **Loading, empty and error states:** errors say what to do next. Every page in `app/(app)/` has a `loading.tsx` with a skeleton that matches its layout, so update both together. `app/(app)/error.tsx` catches a page that breaks, and `app/error.tsx` catches the map and frame.
+- **Loading, empty and error states:** errors say what to do next. Every page in `app/(app)/` has a `loading.tsx` with a skeleton that matches its layout, so update both together. `app/(app)/error.tsx` catches a page that breaks, and `app/error.tsx` catches the frame. Some devices can't draw maps, so wrap anything that might fail on its own, like a map, in `ErrorFallback` from `components/shared/`.
 - **Unfinished work:** never show fake success. Say it isn't connected yet, and leave a `TODO`.
 
 ## Safety

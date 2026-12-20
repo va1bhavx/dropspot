@@ -1,4 +1,7 @@
+"use client"
+
 import FeedbackTypeBadge from "@/components/feedback/feedback-type-badge"
+import InfiniteList from "@/components/shared/infinite-list"
 import { Badge } from "@/components/ui/badge"
 import { FEEDBACK_STATUSES, FEEDBACK_STATUS_LABELS } from "@/lib/feedback-rules"
 import { formatDate } from "@/lib/format-date"
@@ -37,30 +40,34 @@ export default function AdminFeedbackBoard({
                 Nothing here.
               </p>
             )}
-            <ul className="flex flex-col gap-2">
-              {inColumn.map((report) => (
-                <li key={report.id}>
-                  <Link
-                    href={`/admin/feedback/${report.id}`}
-                    className="flex flex-col gap-1.5 rounded-lg border bg-card p-3 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <span className="flex flex-wrap items-center gap-1.5">
-                      <FeedbackTypeBadge type={report.type} />
-                      {report.isHidden && (
-                        <Badge variant="secondary">Hidden</Badge>
-                      )}
-                    </span>
-                    <span className="font-medium break-words">
-                      {report.title}
-                    </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {report.senderName || report.senderEmail} ·{" "}
-                      {formatDate(report.createdAt)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <InfiniteList items={inColumn}>
+              {(shownReports) => (
+                <ul className="flex flex-col gap-2">
+                  {shownReports.map((report) => (
+                    <li key={report.id}>
+                      <Link
+                        href={`/admin/feedback/${report.id}`}
+                        className="flex flex-col gap-1.5 rounded-lg border bg-card p-3 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <FeedbackTypeBadge type={report.type} />
+                          {report.isHidden && (
+                            <Badge variant="secondary">Hidden</Badge>
+                          )}
+                        </span>
+                        <span className="font-medium break-words">
+                          {report.title}
+                        </span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          {report.senderName || report.senderEmail} ·{" "}
+                          {formatDate(report.createdAt)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </InfiniteList>
           </section>
         )
       })}

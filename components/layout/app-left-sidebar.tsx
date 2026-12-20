@@ -8,12 +8,10 @@ import {
   Message01Icon,
   PlusFreeIcons,
   Settings02Icon,
-  Share01Icon,
   UserShield01Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
-import { Button } from "../ui/button"
 import { usePathname } from "next/navigation"
 
 export default function AppLeftSidebar() {
@@ -86,9 +84,6 @@ export default function AppLeftSidebar() {
             <HugeiconsIcon icon={UserShield01Icon} aria-hidden="true" />
           </Link>
         )}
-        <Button size="icon-lg" variant="ghost">
-          <HugeiconsIcon icon={Share01Icon} />
-        </Button>
       </div>
     </aside>
   )

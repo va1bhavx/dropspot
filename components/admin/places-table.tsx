@@ -14,7 +14,7 @@ import AdminTableFrame from "./admin-table-frame"
 import PlaceStatusBadge from "./place-status-badge"
 
 interface PlacesTableProps {
-  places: Awaited<ReturnType<typeof listAdminPlaces>>
+  places: Awaited<ReturnType<typeof listAdminPlaces>>["rows"]
 }
 
 export default function PlacesTable({ places }: PlacesTableProps) {

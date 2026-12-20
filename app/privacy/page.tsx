@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updatedOn="19 December 2026"
+      updatedOn="20 December 2026"
       intro={
         <>
           DropSpot helps you save places in Hyderabad on your own map. We keep
@@ -24,6 +24,22 @@ export default function PrivacyPage() {
         <p>
           Your spots, the places you add, lists, favourite vibes, home and theme
           stay in your browser. We don&apos;t receive them.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Notifications">
+        <p>
+          Notifications are off until you turn them on, with or without an
+          account. We then keep the address your browser gives us for this
+          device, the keys that let only your browser read our messages, and
+          which kinds you want. If you&apos;re logged in, we also keep that the
+          device is yours, so we can tell you about your own suggestions and
+          feedback. Logging out removes that link.
+        </p>
+        <p>
+          Turn them off in <Link href="/settings">Settings</Link>, or in your
+          browser, and we delete the address. If you turn them off in your
+          browser, we delete it the next time we try to send something.
         </p>
       </LegalSection>
 
@@ -95,10 +111,6 @@ export default function PrivacyPage() {
           you are. Using &quot;Use my location&quot; there only moves the pin in
           your browser.
         </p>
-        <p>
-          Reading screenshots isn&apos;t finished yet. A screenshot you choose
-          there stays on your device and isn&apos;t sent to us.
-        </p>
       </LegalSection>
 
       <LegalSection title="Your location">
@@ -151,6 +163,11 @@ export default function PrivacyPage() {
           <li>
             <strong>Geoapify</strong> and <strong>LocationIQ</strong> search the
             map when you add a spot. They receive only the words you type.
+          </li>
+          <li>
+            <strong>Your browser&apos;s maker,</strong> such as Google, Apple,
+            Mozilla or Microsoft, delivers our notifications if you turn them
+            on. The messages are encrypted, so it can&apos;t read them.
           </li>
           <li>
             <strong>Our hosting company</strong> receives your IP address when

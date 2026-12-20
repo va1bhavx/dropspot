@@ -1,5 +1,6 @@
 import { canPublish } from "@/lib/admin-roles"
-import { and, asc, desc, eq, sql } from "drizzle-orm"
+import { getPageRange, type PageRequest } from "@/lib/pagination"
+import { and, asc, count, desc, eq, sql } from "drizzle-orm"
 import { AdminError, requireAdmin } from "./admin-access"
 import { db } from "./db"
 import { collectionSpots, placeSuggestions, spots } from "./db/schema"
@@ -20,22 +21,29 @@ const teamColumns = {
   createdAt: placeSuggestions.createdAt,
 }
 
-/** Waiting suggestions first, then the newest. */
-export async function listSuggestions() {
+/** One page of suggestions: waiting ones first, then the newest. */
+export async function listSuggestions(request: PageRequest) {
   await requireAdmin(canPublish)
-  return db
+  const [{ total }] = await db.select({ total: count() }).from(placeSuggestions)
+  const { page, offset } = getPageRange(request, total)
+
+  const rows = await db
     .select(teamColumns)
     .from(placeSuggestions)
     .orderBy(
       sql`${placeSuggestions.status} = 'waiting' desc`,
-      desc(placeSuggestions.createdAt)
+      desc(placeSuggestions.createdAt),
+      desc(placeSuggestions.id)
     )
-    .limit(200)
+    .limit(request.pageSize)
+    .offset(offset)
+
+  return { rows, total, page }
 }
 
 export type AdminSuggestion = Awaited<
   ReturnType<typeof listSuggestions>
->[number]
+>["rows"][number]
 
 export async function getSuggestion(id: number) {
   await requireAdmin(canPublish)

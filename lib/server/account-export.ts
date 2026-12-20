@@ -5,32 +5,40 @@ import { authUsers } from "./db/neon-auth"
 import { placeSuggestions } from "./db/schema"
 import { getEmailSettings } from "./email-settings"
 import { listOwnFeedback } from "./feedback"
+import { listOwnPushDevices } from "./push-devices"
 
 /** Everything DropSpot keeps about one person, for "Download my data". */
 export async function getAccountExport(userId: string) {
-  const [[account], savedData, suggestions, feedback, emailSettings] =
-    await Promise.all([
-      db
-        .select({ name: authUsers.name, email: authUsers.email })
-        .from(authUsers)
-        .where(eq(authUsers.id, userId)),
-      getAccountData(userId),
-      db
-        .select({
-          name: placeSuggestions.name,
-          lat: placeSuggestions.lat,
-          lng: placeSuggestions.lng,
-          area: placeSuggestions.area,
-          link: placeSuggestions.link,
-          status: placeSuggestions.status,
-          suggestedAt: placeSuggestions.createdAt,
-        })
-        .from(placeSuggestions)
-        .where(eq(placeSuggestions.userId, userId))
-        .orderBy(desc(placeSuggestions.createdAt)),
-      listOwnFeedback(userId),
-      getEmailSettings(userId),
-    ])
+  const [
+    [account],
+    savedData,
+    suggestions,
+    feedback,
+    emailSettings,
+    notificationDevices,
+  ] = await Promise.all([
+    db
+      .select({ name: authUsers.name, email: authUsers.email })
+      .from(authUsers)
+      .where(eq(authUsers.id, userId)),
+    getAccountData(userId),
+    db
+      .select({
+        name: placeSuggestions.name,
+        lat: placeSuggestions.lat,
+        lng: placeSuggestions.lng,
+        area: placeSuggestions.area,
+        link: placeSuggestions.link,
+        status: placeSuggestions.status,
+        suggestedAt: placeSuggestions.createdAt,
+      })
+      .from(placeSuggestions)
+      .where(eq(placeSuggestions.userId, userId))
+      .orderBy(desc(placeSuggestions.createdAt)),
+    listOwnFeedback(userId),
+    getEmailSettings(userId),
+    listOwnPushDevices(userId),
+  ])
 
   return {
     downloadedAt: new Date().toISOString(),
@@ -39,5 +47,6 @@ export async function getAccountExport(userId: string) {
     suggestions,
     feedback,
     emailSettings,
+    notificationDevices,
   }
 }

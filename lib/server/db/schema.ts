@@ -6,6 +6,7 @@ import {
   check,
   doublePrecision,
   foreignKey,
+  integer,
   jsonb,
   pgTable,
   primaryKey,
@@ -408,6 +409,50 @@ export const feedbackChanges = pgTable(
     check(
       "feedback_changes_action_check",
       sql`${table.action} in ('moved', 'hidden', 'shown')`
+    ),
+  ]
+)
+
+/**
+ * The browsers that get notifications. Guests have them too, so `userId` can
+ * be empty. Linked to the login in the migration, so deleting the account
+ * removes its devices.
+ */
+export const pushDevices = pgTable("push_devices", {
+  /** The address the browser gave us, at Google, Apple, Mozilla or Microsoft */
+  endpoint: text().primaryKey(),
+  // The browser's keys. We encrypt with them, so only it can read the message.
+  p256dh: text().notNull(),
+  auth: text().notNull(),
+  /** Who is logged in there now. Empty again after they log out. */
+  userId: uuid("user_id"),
+  wantsNewPlaces: boolean("wants_new_places").notNull(),
+  wantsMessages: boolean("wants_messages").notNull(),
+  wantsOwnUpdates: boolean("wants_own_updates").notNull(),
+  wantsTeamAlerts: boolean("wants_team_alerts").notNull(),
+  createdAt: createdAt(),
+})
+
+/** Every notification sent to everyone, not the ones for one person or the team. */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    kind: text({ enum: ["new-place", "message"] }).notNull(),
+    title: text().notNull(),
+    body: text().notNull(),
+    /** The DropSpot page it opens */
+    path: text().notNull(),
+    // Who wrote a message. No link to the user table, as in place_changes.
+    userId: uuid("user_id"),
+    /** How many devices it was delivered to */
+    sentCount: integer("sent_count").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "notifications_kind_check",
+      sql`${table.kind} in ('new-place', 'message')`
     ),
   ]
 )

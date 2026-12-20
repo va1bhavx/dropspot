@@ -11,6 +11,7 @@ import { db } from "./db"
 import { authUsers } from "./db/neon-auth"
 import { feedback, feedbackChanges } from "./db/schema"
 import { emailReporterAboutMove } from "./feedback-emails"
+import { notifyReporterAboutMove } from "./push-notifications"
 
 // Editors and super admins look after feedback, as they check suggestions
 
@@ -114,13 +115,9 @@ export async function moveFeedback(
       note: cleanNote,
     }),
   ])
-  after(() =>
-    emailReporterAboutMove(report.userId, {
-      title: report.title,
-      status: toStatus,
-      note: cleanNote,
-    })
-  )
+  const move = { title: report.title, status: toStatus, note: cleanNote }
+  after(() => emailReporterAboutMove(report.userId, move))
+  after(() => notifyReporterAboutMove(report.userId, move))
 }
 
 /** Hides a report from the public board, or shows it again. Nobody is emailed. */

@@ -59,25 +59,27 @@ export async function emailEditorsAboutDraft(
   )
 }
 
-/** Tells whoever added a place that it's live, unless they published it. */
-export async function emailAuthorAboutPublish(
-  publisher: AdminUser,
-  place: { id: string; name: string }
-) {
+/** Who added a place. The 20 first places have no author. */
+export async function getPlaceAuthor(placeId: string) {
   const [author] = await db
     .select({ id: authUsers.id, email: authUsers.email })
     .from(placeChanges)
     .innerJoin(authUsers, eq(authUsers.id, placeChanges.userId))
     .where(
-      and(
-        eq(placeChanges.placeId, place.id),
-        eq(placeChanges.action, "created")
-      )
+      and(eq(placeChanges.placeId, placeId), eq(placeChanges.action, "created"))
     )
     .orderBy(asc(placeChanges.id))
     .limit(1)
-  // The 20 first places have no author, and nobody needs to hear about
-  // their own publishing
+  return author ?? null
+}
+
+/** Tells whoever added a place that it's live, unless they published it. */
+export async function emailAuthorAboutPublish(
+  publisher: AdminUser,
+  place: { id: string; name: string }
+) {
+  const author = await getPlaceAuthor(place.id)
+  // Nobody needs to hear about their own publishing
   if (!author || author.id === publisher.id) return
 
   const live = {

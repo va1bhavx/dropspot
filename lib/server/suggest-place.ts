@@ -6,6 +6,7 @@ import { changeAccountData } from "./account-data"
 import { db } from "./db"
 import { placeSuggestions } from "./db/schema"
 import { emailEditorsAboutSuggestion } from "./place-emails"
+import { notifyEditors } from "./push-notifications"
 
 export const SUGGESTIONS_PER_DAY = 5
 
@@ -75,6 +76,15 @@ export async function suggestPlace(
         id: added.id,
         name: place.name,
         area: place.area,
+      })
+    )
+    after(() =>
+      notifyEditors({
+        title: `New place suggested: ${place.name}`,
+        body: place.area
+          ? `In ${place.area}. Tap to check it.`
+          : "Tap to check it.",
+        path: `/admin/suggestions/${added.id}`,
       })
     )
   }

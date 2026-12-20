@@ -1,27 +1,19 @@
 "use client"
 
+import EmptyState from "@/components/shared/empty-state"
 import ResponsiveModal from "@/components/shared/responsive-modal"
 import TabView, { type TabItem } from "@/components/shared/tab-view"
+import { Button } from "@/components/ui/button"
 import { openPlace } from "@/hooks/use-selected-place"
 import { useUrlModal } from "@/hooks/use-url-modal"
 import { ImageUploadIcon, MapsLocation01Icon } from "@hugeicons/core-free-icons"
-import { useState } from "react"
 import { toast } from "sonner"
-import DropScreenshotForm from "./drop-screenshot-form"
 import FindOnMapForm from "./find-on-map-form"
 
 type AddSpotTab = "map" | "screenshot"
 
 export default function AddSpotModal() {
   const { isOpen, tab, setTab, close } = useUrlModal("add-spot")
-  // Kept here so switching tabs or rotating a phone doesn't lose it
-  const [screenshot, setScreenshot] = useState<File | null>(null)
-  const [showNotice, setShowNotice] = useState(false)
-
-  const handleClose = () => {
-    setShowNotice(false)
-    close()
-  }
 
   const handleSaved = ({
     id,
@@ -32,7 +24,7 @@ export default function AddSpotModal() {
     name: string
     isSuggested?: boolean
   }) => {
-    handleClose()
+    close()
     toast(`${name} is on your map`, {
       description: isSuggested
         ? "And suggested to DropSpot. We'll email you if it's added."
@@ -52,24 +44,16 @@ export default function AddSpotModal() {
       value: "screenshot",
       label: "Screenshot",
       icon: ImageUploadIcon,
+      // TODO: show DropScreenshotForm once AI can read screenshots (docs/add-spot-plan.md)
       content: (
-        <>
-          <DropScreenshotForm
-            value={screenshot}
-            onChange={setScreenshot}
-            // TODO: read the place from the screenshot once AI is set up (docs/add-spot-plan.md)
-            onSubmit={() => setShowNotice(true)}
-          />
-          {showNotice && (
-            <p
-              role="status"
-              className="mt-3 text-center text-sm text-muted-foreground"
-            >
-              Reading screenshots isn&apos;t connected yet. Use Find on map for
-              now.
-            </p>
-          )}
-        </>
+        <EmptyState
+          title="Coming soon"
+          description="Soon you'll drop a screenshot of a Reel, and we'll find the spot for you. Until then, find it on the map."
+        >
+          <Button className="h-10 px-4 text-sm" onClick={() => setTab("map")}>
+            Find on map
+          </Button>
+        </EmptyState>
       ),
     },
   ]
@@ -78,7 +62,7 @@ export default function AddSpotModal() {
   return (
     <ResponsiveModal
       open={isOpen}
-      onClose={handleClose}
+      onClose={close}
       title="Add a spot"
       description="Saw a place in a Reel? Pin it, so it's on your map."
     >
@@ -86,10 +70,7 @@ export default function AddSpotModal() {
         label="How to add a spot"
         tabs={tabs}
         value={activeTab.value}
-        onValueChange={(value) => {
-          setShowNotice(false)
-          setTab(value)
-        }}
+        onValueChange={setTab}
       />
     </ResponsiveModal>
   )

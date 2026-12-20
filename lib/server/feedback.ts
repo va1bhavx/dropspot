@@ -1,10 +1,15 @@
-import { FEEDBACK_LIMITS, FEEDBACK_TYPES } from "@/lib/feedback-rules"
+import {
+  FEEDBACK_LIMITS,
+  FEEDBACK_TYPE_LABELS,
+  FEEDBACK_TYPES,
+} from "@/lib/feedback-rules"
 import { and, count, desc, eq, gt, sql } from "drizzle-orm"
 import { after } from "next/server"
 import { z } from "zod"
 import { db } from "./db"
 import { feedback } from "./db/schema"
 import { emailEditorsAboutFeedback } from "./feedback-emails"
+import { notifyEditors } from "./push-notifications"
 
 const optionalText = (max: number) =>
   z
@@ -48,6 +53,13 @@ export async function sendFeedback(
     .values({ userId, ...input, browser: browser?.slice(0, 300) || null })
     .returning({ id: feedback.id, type: feedback.type, title: feedback.title })
   after(() => emailEditorsAboutFeedback(report))
+  after(() =>
+    notifyEditors({
+      title: `New feedback: ${FEEDBACK_TYPE_LABELS[report.type]}`,
+      body: report.title,
+      path: `/admin/feedback/${report.id}`,
+    })
+  )
   return {}
 }
 

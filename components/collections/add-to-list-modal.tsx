@@ -1,5 +1,6 @@
 "use client"
 
+import InfiniteList from "@/components/shared/infinite-list"
 import ResponsiveModal from "@/components/shared/responsive-modal"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
@@ -26,21 +27,25 @@ export default function AddToListModal() {
         <div className="flex flex-col gap-4">
           {lists.length > 0 && (
             <>
-              <ul className="flex flex-col">
-                {lists.map((list) => (
-                  <li key={list.id}>
-                    <Label className="min-h-11 cursor-pointer gap-3 rounded-md px-2 text-sm hover:bg-muted">
-                      <Checkbox
-                        checked={list.placeIds.includes(place.id)}
-                        onCheckedChange={(isChecked) =>
-                          setSpotInList(list.id, place.id, isChecked)
-                        }
-                      />
-                      <span className="min-w-0 truncate">{list.name}</span>
-                    </Label>
-                  </li>
-                ))}
-              </ul>
+              <InfiniteList items={lists}>
+                {(shownLists) => (
+                  <ul className="flex flex-col">
+                    {shownLists.map((list) => (
+                      <li key={list.id}>
+                        <Label className="min-h-11 cursor-pointer gap-3 rounded-md px-2 text-sm hover:bg-muted">
+                          <Checkbox
+                            checked={list.placeIds.includes(place.id)}
+                            onCheckedChange={(isChecked) =>
+                              setSpotInList(list.id, place.id, isChecked)
+                            }
+                          />
+                          <span className="min-w-0 truncate">{list.name}</span>
+                        </Label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </InfiniteList>
               <Separator />
             </>
           )}

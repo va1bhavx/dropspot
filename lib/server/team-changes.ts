@@ -1,5 +1,5 @@
 import { canManageTeam } from "@/lib/admin-roles"
-import { desc, eq } from "drizzle-orm"
+import { count, desc, eq } from "drizzle-orm"
 import { requireAdmin } from "./admin-access"
 import { db } from "./db"
 import { authUsers } from "./db/neon-auth"
@@ -24,6 +24,12 @@ export async function listTeamChanges({ limit }: { limit: number }) {
     .leftJoin(authUsers, eq(authUsers.id, teamChanges.userId))
     .orderBy(desc(teamChanges.id))
     .limit(limit)
+}
+
+export async function countTeamChanges() {
+  await requireAdmin(canManageTeam)
+  const [{ total }] = await db.select({ total: count() }).from(teamChanges)
+  return total
 }
 
 export type TeamChange = Awaited<ReturnType<typeof listTeamChanges>>[number]

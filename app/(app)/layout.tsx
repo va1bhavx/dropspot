@@ -8,6 +8,8 @@ import MapSkeleton from "@/components/layout/map-skeleton"
 import AddToListModal from "@/components/collections/add-to-list-modal"
 import EditListModal from "@/components/collections/edit-list-modal"
 import NewListModal from "@/components/collections/new-list-modal"
+import SharePlaceModal from "@/components/places/share-place-modal"
+import NotificationSync from "@/components/notifications/notification-sync"
 import PlacesProvider from "@/components/places/places-provider"
 import SetHomeModal from "@/components/distance/set-home-modal"
 import ClearDataModal from "@/components/settings/clear-data-modal"
@@ -33,6 +35,7 @@ export default async function AppLayout({
           </Suspense>
         </div>
         <AccountSync />
+        <NotificationSync />
         <Suspense>
           <AddSpotModal />
           <NewListModal />
@@ -41,6 +44,7 @@ export default async function AppLayout({
           <ClearDataModal />
           <DeleteAccountModal />
           <SetHomeModal />
+          <SharePlaceModal />
         </Suspense>
       </div>
     </PlacesProvider>

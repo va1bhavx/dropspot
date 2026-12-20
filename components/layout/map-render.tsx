@@ -1,5 +1,6 @@
 "use client"
 
+import ErrorFallback from "@/components/shared/error-fallback"
 import { useIsHydrated } from "@/hooks/use-is-hydrated"
 import { useMapPlaces } from "@/hooks/use-map-places"
 import {
@@ -10,6 +11,7 @@ import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import MapSkeleton from "./map-skeleton"
+import MapUnavailable from "./map-unavailable"
 
 const CityMap = dynamic(
   () => import("./map-placeholder").then((mod) => mod.CityMap),
@@ -30,15 +32,17 @@ export default function MapRender() {
   return (
     <main aria-label="Map" className="min-w-0 flex-1 bg-muted">
       {isHydrated && resolvedTheme ? (
-        <CityMap
-          places={places}
-          selectedPlace={selectedPlace}
-          {...placeActions}
-          isDark={resolvedTheme === "dark"}
-          isPanelOpen={pathname !== "/map"}
-          detailsHref={detailsHref}
-          openedListId={openedListId}
-        />
+        <ErrorFallback fallback={<MapUnavailable />}>
+          <CityMap
+            places={places}
+            selectedPlace={selectedPlace}
+            {...placeActions}
+            isDark={resolvedTheme === "dark"}
+            isPanelOpen={pathname !== "/map"}
+            detailsHref={detailsHref}
+            openedListId={openedListId}
+          />
+        </ErrorFallback>
       ) : (
         <MapSkeleton />
       )}

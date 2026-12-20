@@ -12,9 +12,9 @@ export default async function AdminHomePage() {
   const admin = await getAdminUser()
   if (!admin) return null
 
-  const [counts, entries] = await Promise.all([
+  const [counts, { rows: latestChanges }] = await Promise.all([
     getDashboardCounts(),
-    listHistory({ limit: 5 }),
+    listHistory({ page: 1, pageSize: 5 }),
   ])
 
   return (
@@ -41,7 +41,7 @@ export default async function AdminHomePage() {
             See all
           </Link>
         </div>
-        <HistoryTable entries={entries} canRestore={false} />
+        <HistoryTable entries={latestChanges} canRestore={false} />
       </section>
     </AdminPage>
   )

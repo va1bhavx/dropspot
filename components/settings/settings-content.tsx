@@ -11,7 +11,9 @@ import AdminLink from "./admin-link"
 import DeleteAccount from "./delete-account"
 import EmailSettings from "./email-settings"
 import FeedbackLink from "./feedback-link"
+import InstallApp from "./install-app"
 import LogOutButton from "./log-out-button"
+import NotificationSettings from "./notification-settings"
 import SettingsSkeleton from "./settings-skeleton"
 import ThemePicker from "./theme-picker"
 import YourData from "./your-data"
@@ -37,6 +39,9 @@ export default function SettingsContent() {
       <h1 className="text-base font-medium">Settings</h1>
 
       <ThemePicker />
+      <InstallApp />
+      <Separator />
+      <NotificationSettings isLoggedIn={isLoggedIn} />
       {isLoggedIn && (
         <>
           <Separator />

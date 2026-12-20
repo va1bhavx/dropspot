@@ -4,7 +4,7 @@ import FormSelect from "@/components/shared/form-select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { AdminPlaceFilters } from "@/lib/server/admin-places"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useRef, useState } from "react"
 
 interface PlacesFiltersProps {
@@ -36,6 +36,7 @@ const SEARCH_DELAY_MS = 300
 export default function PlacesFilters({ filters }: PlacesFiltersProps) {
   const router = useRouter()
   const pathname = usePathname()
+  const pageSize = useSearchParams().get("size")
   const [search, setSearch] = useState(filters.search)
   const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -45,6 +46,8 @@ export default function PlacesFilters({ filters }: PlacesFiltersProps) {
     if (next.search) params.set("q", next.search)
     if (next.status !== "all") params.set("status", next.status)
     if (next.check !== "all") params.set("check", next.check)
+    // Keeps the rows per page, but goes back to page 1
+    if (pageSize) params.set("size", pageSize)
     const query = params.toString()
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
@@ -103,7 +106,7 @@ export default function PlacesFilters({ filters }: PlacesFiltersProps) {
           onClick={() => {
             clearTimeout(searchTimer.current)
             setSearch("")
-            router.replace(pathname, { scroll: false })
+            applyFilters({ search: "", status: "all", check: "all" })
           }}
         >
           Clear

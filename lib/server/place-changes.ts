@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm"
+import { and, count, desc, eq } from "drizzle-orm"
 import { requireAdmin } from "./admin-access"
 import { db } from "./db"
 import { authUsers } from "./db/neon-auth"
@@ -35,6 +35,12 @@ export async function listPlaceChanges({ limit }: { limit: number }) {
     ...row,
     changedFields: getChangedFields(before, after),
   }))
+}
+
+export async function countPlaceChanges() {
+  await requireAdmin()
+  const [{ total }] = await db.select({ total: count() }).from(placeChanges)
+  return total
 }
 
 export type PlaceChange = Awaited<ReturnType<typeof listPlaceChanges>>[number]

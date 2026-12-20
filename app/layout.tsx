@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  appleWebApp: { title: SITE_NAME },
 }
 
 export default function RootLayout({
