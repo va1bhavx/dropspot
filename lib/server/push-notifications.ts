@@ -29,22 +29,48 @@ function listDevices(where: SQL | undefined) {
   return db.select(deviceColumns).from(pushDevices).where(where)
 }
 
-/** Sends to every device that wants this kind, and keeps a record of it. */
+const WANTS_KIND = {
+  "new-place": pushDevices.wantsNewPlaces,
+  message: pushDevices.wantsMessages,
+  nudge: pushDevices.wantsNudges,
+}
+
+interface NotifyEveryoneOptions {
+  /** Who wrote it, when a person did */
+  userId?: string
+  nudge?: { id: string; date: string }
+  /** In seconds, for a phone that's off */
+  keepTryingFor?: number
+}
+
+/**
+ * Sends to every device that wants this kind, and keeps a record of it.
+ * Returns null when that day's nudge was already sent.
+ */
 export async function notifyEveryone(
-  kind: "new-place" | "message",
+  kind: keyof typeof WANTS_KIND,
   message: PushMessage,
-  userId: string | null = null
+  { userId, nudge, keepTryingFor }: NotifyEveryoneOptions = {}
 ) {
   const { title, body, path } = message
   const [record] = await db
     .insert(notifications)
-    .values({ kind, title, body, path, userId })
+    .values({
+      kind,
+      title,
+      body,
+      path,
+      userId,
+      nudgeId: nudge?.id,
+      nudgeDate: nudge?.date,
+    })
+    .onConflictDoNothing({ target: notifications.nudgeDate })
     .returning({ id: notifications.id })
 
-  const wantsKind =
-    kind === "message" ? pushDevices.wantsMessages : pushDevices.wantsNewPlaces
-  const devices = await listDevices(eq(wantsKind, true))
-  const sentCount = await sendPush(devices, message)
+  if (!record) return null
+
+  const devices = await listDevices(eq(WANTS_KIND[kind], true))
+  const sentCount = await sendPush(devices, message, keepTryingFor)
   await db
     .update(notifications)
     .set({ sentCount })

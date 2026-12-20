@@ -24,7 +24,10 @@ function isSavedNotifications(data: unknown): data is SavedNotifications {
     typeof choices === "object" &&
     choices !== null &&
     Object.keys(ALL_NOTIFICATIONS).every(
-      (key) => typeof choices[key as keyof NotificationChoices] === "boolean"
+      (key) =>
+        typeof choices[key as keyof NotificationChoices] === "boolean" ||
+        // Saved before nudges existed
+        (key === "nudges" && choices.nudges === undefined)
     )
   )
 }
@@ -97,7 +100,8 @@ async function sendDevice(choices: NotificationChoices, isNew = false) {
  */
 export async function turnOnNotifications() {
   const permission = await Notification.requestPermission()
-  const { choices } = notificationsStore.get()
+  // They agree to all kinds now, so one missing from older choices is on
+  const choices = { ...ALL_NOTIFICATIONS, ...notificationsStore.get().choices }
   if (permission === "granted") await sendDevice(choices, true)
   // Also after a "no", so the page shows what to do about it
   notificationsStore.set({ isOn: permission === "granted", choices })

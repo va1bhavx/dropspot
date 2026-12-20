@@ -4,6 +4,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   doublePrecision,
   foreignKey,
   integer,
@@ -430,6 +431,8 @@ export const pushDevices = pgTable("push_devices", {
   wantsMessages: boolean("wants_messages").notNull(),
   wantsOwnUpdates: boolean("wants_own_updates").notNull(),
   wantsTeamAlerts: boolean("wants_team_alerts").notNull(),
+  // Off for devices from before nudges, because they never agreed to them
+  wantsNudges: boolean("wants_nudges").notNull().default(false),
   createdAt: createdAt(),
 })
 
@@ -438,7 +441,7 @@ export const notifications = pgTable(
   "notifications",
   {
     id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
-    kind: text({ enum: ["new-place", "message"] }).notNull(),
+    kind: text({ enum: ["new-place", "message", "nudge"] }).notNull(),
     title: text().notNull(),
     body: text().notNull(),
     /** The DropSpot page it opens */
@@ -447,12 +450,34 @@ export const notifications = pgTable(
     userId: uuid("user_id"),
     /** How many devices it was delivered to */
     sentCount: integer("sent_count").notNull().default(0),
+    /** Which line from data/nudges.ts it was */
+    nudgeId: text("nudge_id"),
+    // The day in India. Unique, so a timer that runs twice can't send twice.
+    nudgeDate: date("nudge_date").unique(),
     createdAt: createdAt(),
   },
   (table) => [
     check(
       "notifications_kind_check",
-      sql`${table.kind} in ('new-place', 'message')`
+      sql`${table.kind} in ('new-place', 'message', 'nudge')`
+    ),
+  ]
+)
+
+/** Who paused or resumed nudges. The newest row says which it is now. */
+export const nudgeChanges = pgTable(
+  "nudge_changes",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    action: text({ enum: ["paused", "resumed"] }).notNull(),
+    // No link to the user table, as in place_changes
+    userId: uuid("user_id").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "nudge_changes_action_check",
+      sql`${table.action} in ('paused', 'resumed')`
     ),
   ]
 )

@@ -32,6 +32,7 @@ export const pushDeviceSchema = z.object({
   choices: z.object({
     newPlaces: z.boolean(),
     messages: z.boolean(),
+    nudges: z.boolean().default(false),
     ownUpdates: z.boolean(),
     teamAlerts: z.boolean(),
   }),
@@ -54,6 +55,7 @@ export async function savePushDevice(
     userId,
     wantsNewPlaces: choices.newPlaces,
     wantsMessages: choices.messages,
+    wantsNudges: choices.nudges,
     wantsOwnUpdates: choices.ownUpdates,
     wantsTeamAlerts: choices.teamAlerts,
   }
@@ -78,6 +80,7 @@ export async function listOwnPushDevices(userId: string) {
     service: new URL(device.endpoint).hostname,
     newPlaces: device.wantsNewPlaces,
     messages: device.wantsMessages,
+    nudges: device.wantsNudges,
     ownUpdates: device.wantsOwnUpdates,
     teamAlerts: device.wantsTeamAlerts,
     turnedOnAt: device.createdAt,

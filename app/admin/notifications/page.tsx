@@ -1,4 +1,5 @@
 import AdminPage from "@/components/admin/admin-page"
+import NextNudgeCard from "@/components/admin/next-nudge-card"
 import NotificationsTable from "@/components/admin/notifications-table"
 import SendMessageForm from "@/components/admin/send-message-form"
 import TablePagination from "@/components/admin/table-pagination"
@@ -10,6 +11,7 @@ import {
   countMessageDevices,
   listNotifications,
 } from "@/lib/server/admin-notifications"
+import { getNextNudge } from "@/lib/server/nudges"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = { title: "Notifications" }
@@ -33,8 +35,9 @@ export default async function AdminNotificationsPage({
   }
 
   const request = readPageRequest(await searchParams)
-  const [deviceCount, { rows, total, page }] = await Promise.all([
+  const [deviceCount, nextNudge, { rows, total, page }] = await Promise.all([
     countMessageDevices(),
+    getNextNudge(),
     listNotifications(request),
   ])
 
@@ -42,9 +45,10 @@ export default async function AdminNotificationsPage({
     <AdminPage
       parents={parents}
       title="Notifications"
-      description="Send a message to everyone who wants picks and news. New places are announced on their own, at most once a day."
+      description="Send a message to everyone who wants picks and news. New places are announced on their own, at most once a day, and food ideas go out 4 days a week."
     >
       <SendMessageForm deviceCount={deviceCount} />
+      {nextNudge && <NextNudgeCard nudge={nextNudge} />}
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-medium">Sent to everyone</h2>
         <NotificationsTable notifications={rows} />

@@ -20,7 +20,6 @@ export type PushDevice = Pick<
 >
 
 const SENT_AT_ONCE = 50
-/** How long to keep trying a phone that's off */
 const ONE_DAY_IN_SECONDS = 24 * 60 * 60
 // The push service's answer when someone turned notifications off
 const GONE_STATUSES = [404, 410]
@@ -28,8 +27,13 @@ const GONE_STATUSES = [404, 410]
 /**
  * Sends one message to many devices, and forgets devices that are gone.
  * Never throws: it returns how many devices it was delivered to.
+ * `keepTryingFor` is how many seconds to wait for a phone that's off.
  */
-export async function sendPush(devices: PushDevice[], message: PushMessage) {
+export async function sendPush(
+  devices: PushDevice[],
+  message: PushMessage,
+  keepTryingFor = ONE_DAY_IN_SECONDS
+) {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
   const privateKey = process.env.VAPID_PRIVATE_KEY
   if (!publicKey || !privateKey) {
@@ -39,7 +43,7 @@ export async function sendPush(devices: PushDevice[], message: PushMessage) {
 
   const options = {
     vapidDetails: { subject: SITE_URL, publicKey, privateKey },
-    TTL: ONE_DAY_IN_SECONDS,
+    TTL: keepTryingFor,
     timeout: 10_000,
   }
   const payload = JSON.stringify(message)

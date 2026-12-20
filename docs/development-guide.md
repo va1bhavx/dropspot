@@ -4,7 +4,7 @@ How code is written in this project. It applies to every developer and every AI 
 
 **The goal:** a developer who has never seen this project can open any file, understand it and change it safely, without AI help.
 
-What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md). The plan for showing distances from home or from where someone is, is in [distance-plan.md](distance-plan.md). The plan for adding a spot from a screenshot or a pin is in [add-spot-plan.md](add-spot-plan.md). The plan for the admin link, settings, feedback board and terms is in [settings-feedback-plan.md](settings-feedback-plan.md).
+What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md). The plan for showing distances from home or from where someone is, is in [distance-plan.md](distance-plan.md). The plan for adding a spot from a screenshot or a pin is in [add-spot-plan.md](add-spot-plan.md). The plan for the admin link, settings, feedback board and terms is in [settings-feedback-plan.md](settings-feedback-plan.md). The plan for creative daily notifications is in [nudges-plan.md](nudges-plan.md).
 
 ## The main rules
 
@@ -243,6 +243,8 @@ Never put private information in the URL.
 - Each device has its own choices, in `push_devices`. Guests have devices too. `NotificationSync` updates who is logged in on the device, so logging out stops personal notifications there.
 - On the server, add a notification as a function in `lib/server/push-notifications.ts`, check the right `wants…` column, and call it in `after()`, next to the matching email. `sendPush()` never throws, and removes devices that are gone.
 - Anything sent to everyone goes through `notifyEveryone()`, which keeps a record for `/admin/notifications`. New places are announced at most once a day. Don't add more automatic ones lightly: too many make people turn them all off.
+- **Nudges** are the funny food ideas sent on Wednesday, Friday, Saturday and Sunday. The lines are in `data/nudges.ts`, with their rules at the top. Vercel's timer in `vercel.json` calls `/api/cron/nudge`, and `sendTodaysNudge()` in `lib/server/nudges.ts` picks the line. `lib/nudge-schedule.ts` has the same days and hours as `vercel.json`, so change both together.
+- Nudges need `CRON_SECRET` (secret, letters and numbers only). Without it, none go out. The timer runs only in production. Super admins can pause them at `/admin/notifications`.
 - To add a kind people can turn off: add it to `NotificationChoices`, to `push_devices`, to `push-devices.ts` and to the switches in `notification-settings.tsx`.
 - They need `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (public by design) and `VAPID_PRIVATE_KEY` (secret). Make a pair with `pnpm exec web-push generate-vapid-keys`, with a different pair for production. Never change production's pair: everyone would have to turn notifications on again.
 

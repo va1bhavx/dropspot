@@ -41,7 +41,7 @@ export default function NotificationInvite() {
         <p className="text-xs text-muted-foreground">
           {needsInstall
             ? "Add DropSpot to your Home Screen first. iPhones need that for notifications."
-            : "We'll tell you when a new spot is added. Turn it off at any time."}
+            : "New spots, and a food idea a few times a week. Turn it off at any time."}
         </p>
       </div>
       <div className="flex gap-2">

@@ -38,7 +38,7 @@ export async function sendMessageToEveryone(
   message: z.output<typeof messageSchema>
 ) {
   const admin = await requireAdmin(canManageTeam)
-  return notifyEveryone("message", message, admin.id)
+  return notifyEveryone("message", message, { userId: admin.id })
 }
 
 /** How many devices would get a message sent now. */

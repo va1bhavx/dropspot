@@ -37,6 +37,10 @@ export default function PrivacyPage() {
           feedback. Logging out removes that link.
         </p>
         <p>
+          Food ideas go out a few times a week, with the same words for
+          everyone. We don&apos;t use your spots or location to choose them.
+        </p>
+        <p>
           Turn them off in <Link href="/settings">Settings</Link>, or in your
           browser, and we delete the address. If you turn them off in your
           browser, we delete it the next time we try to send something.

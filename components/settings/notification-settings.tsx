@@ -41,6 +41,11 @@ const EVERYONE_SWITCHES: ChoiceSwitch[] = [
     label: "Picks and news from DropSpot",
     description: "Such as spots for the weekend.",
   },
+  {
+    key: "nudges",
+    label: "Food ideas",
+    description: "Up to 4 a week, when you might be deciding where to go.",
+  },
 ]
 
 const LOGGED_IN_SWITCH: ChoiceSwitch = {
@@ -92,7 +97,15 @@ export default function NotificationSettings({
       description="On this device only. Turn them on separately on your other ones."
     >
       {problem && <p className="text-sm text-muted-foreground">{problem}</p>}
-      {status === "off" && <TurnOnButton />}
+      {status === "off" && (
+        <>
+          <p className="text-sm text-muted-foreground">
+            New spots, news, and a food idea up to 4 times a week. Once
+            they&apos;re on, you can choose which ones you get.
+          </p>
+          <TurnOnButton />
+        </>
+      )}
       {status === "on" && (
         <>
           {switches.map(({ key, label, description }) => (
@@ -107,7 +120,7 @@ export default function NotificationSettings({
               </FieldContent>
               <Switch
                 id={`notify-${key}`}
-                checked={choices[key]}
+                checked={choices[key] ?? false}
                 onCheckedChange={(isOn) =>
                   tryTo(() =>
                     saveNotificationChoices({ ...choices, [key]: isOn })

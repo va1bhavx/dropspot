@@ -22,7 +22,7 @@ export default function NotificationsTable({
     return (
       <EmptyState
         title="Nothing sent yet"
-        description="Messages you send and new places we announce are listed here."
+        description="Messages you send, new places and food ideas are listed here."
       />
     )
   }
@@ -55,9 +55,9 @@ export default function NotificationsTable({
                 {item.path}
               </TableCell>
               <TableCell className="text-muted-foreground">
-                {item.kind === "new-place"
-                  ? "Automatic"
-                  : (item.userName ?? "Deleted account")}
+                {item.kind === "message"
+                  ? (item.userName ?? "Deleted account")
+                  : "Automatic"}
               </TableCell>
               <TableCell className="text-muted-foreground">
                 {item.sentCount} {item.sentCount === 1 ? "device" : "devices"}

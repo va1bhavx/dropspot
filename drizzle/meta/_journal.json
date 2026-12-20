@@ -78,6 +78,13 @@
       "when": 1797753461442,
       "tag": "0010_add_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797760627900,
+      "tag": "0011_add_nudges",
+      "breakpoints": true
     }
   ]
 }
