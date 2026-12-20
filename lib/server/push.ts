@@ -44,6 +44,8 @@ export async function sendPush(
   const options = {
     vapidDetails: { subject: SITE_URL, publicKey, privateKey },
     TTL: keepTryingFor,
+    // Otherwise a sleeping phone may hold it until it wakes up
+    urgency: "high" as const,
     timeout: 10_000,
   }
   const payload = JSON.stringify(message)
