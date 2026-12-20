@@ -54,8 +54,9 @@ export default function PrivacyPage() {
             <strong>Your email address,</strong> to log you in.
           </li>
           <li>
-            <strong>Your name and photo,</strong> if you log in with Google, to
-            show on your profile.
+            <strong>Your name and picture,</strong> from Google if you log in
+            with it, or the ones you add yourself. Both are optional. They show
+            on your profile, and our team sees your name with feedback you send.
           </li>
           <li>
             <strong>Your spots, lists and favourite vibes,</strong> so you can

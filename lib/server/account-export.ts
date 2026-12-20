@@ -18,7 +18,11 @@ export async function getAccountExport(userId: string) {
     notificationDevices,
   ] = await Promise.all([
     db
-      .select({ name: authUsers.name, email: authUsers.email })
+      .select({
+        name: authUsers.name,
+        image: authUsers.image,
+        email: authUsers.email,
+      })
       .from(authUsers)
       .where(eq(authUsers.id, userId)),
     getAccountData(userId),

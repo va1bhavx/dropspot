@@ -283,6 +283,12 @@ Never put private information in the URL.
 - An own place has `isOwn` set, an empty `mustTry`, `vibes`, `bestTime` and `tip`, and no public page. Hide what's empty, and don't offer Share.
 - `hooks/use-map-places.ts` decides which pins the map shows on each page.
 
+## Profile
+
+- A person's name and picture are in Neon Auth's own user table. Change them only with `authClient.updateUser()`, as `edit-profile-form.tsx` does. Everything else about them is in `profiles`.
+- Pictures are ours, listed in `data/avatars.ts`, with the files in `public/avatars/`. There are no uploads. Never rename or delete one, because people's accounts point to it.
+- `getProfileProgress()` in `lib/profile-steps.ts` works out how complete a profile is. Add a step only for something that makes DropSpot better for the person. Everything is optional, so never block or remind anyone.
+
 ## Login
 
 - In the browser, `authClient.useSession()` from `lib/auth-client.ts` says who is logged in. It's only for choosing what to show.

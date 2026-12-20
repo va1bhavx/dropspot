@@ -8,6 +8,7 @@ import { boolean, pgSchema, text, uuid } from "drizzle-orm/pg-core"
 export const authUsers = pgSchema("neon_auth").table("user", {
   id: uuid().primaryKey(),
   name: text().notNull(),
+  image: text(),
   email: text().notNull(),
   emailVerified: boolean("emailVerified").notNull(),
 })

@@ -15,6 +15,7 @@ export type ModalId =
   | "delete-account"
   | "new-feedback"
   | "share-place"
+  | "edit-profile"
 
 const MODAL_PARAM = "modal"
 const TAB_PARAM = "tab"

@@ -1,5 +1,8 @@
+"use client"
+
 import UserAvatar from "@/components/shared/user-avatar"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { openUrlModal } from "@/hooks/use-url-modal"
 import { Settings02Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
@@ -27,6 +30,16 @@ export default function ProfileHeader({ user }: ProfileHeaderProps) {
           </p>
         )}
       </div>
+      {user && (
+        <Button
+          variant="outline"
+          className="h-8"
+          aria-label="Edit your name and picture"
+          onClick={() => openUrlModal("edit-profile")}
+        >
+          Edit
+        </Button>
+      )}
       <Link
         href="/settings"
         aria-label="Settings"
