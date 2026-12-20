@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { setCollectionsTab, useCollections } from "@/hooks/use-collections"
 import { openUrlModal } from "@/hooks/use-url-modal"
+import { authClient } from "@/lib/auth-client"
 import { PlusFreeIcons } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import ListDetails from "./list-details"
@@ -15,6 +16,7 @@ import SavedSpotsView from "./saved-spots-view"
 export default function CollectionsContent() {
   const { tab, statusFilter, lists, openedList, savedCount, places } =
     useCollections()
+  const { data: session, isPending } = authClient.useSession()
 
   if (openedList) {
     return (
@@ -29,8 +31,12 @@ export default function CollectionsContent() {
       <header className="flex items-start justify-between gap-2">
         <div>
           <h1 className="text-base font-medium">Collections</h1>
-          <p className="text-xs text-muted-foreground">
-            Saved on this device only for now.
+          {/* Keeps its height while we wait, so the page doesn't jump */}
+          <p className="min-h-4 text-xs text-muted-foreground">
+            {!isPending &&
+              (session
+                ? "Saved to your account."
+                : "Saved on this device only.")}
           </p>
         </div>
         <Button size="lg" onClick={() => openUrlModal("new-list")}>
