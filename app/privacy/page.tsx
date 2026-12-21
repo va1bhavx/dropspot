@@ -159,6 +159,8 @@ export default function PrivacyPage() {
           your access changes, when a place you added goes live, and, for
           editors, when a new place needs checking. When you search for a
           place&apos;s position, the words you type are sent to OpenStreetMap.
+          If you tap &quot;I&apos;m here now&quot; and save, where you&apos;re
+          standing becomes the place&apos;s position, which everyone can see.
         </p>
       </LegalSection>
 

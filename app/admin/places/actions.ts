@@ -1,10 +1,6 @@
 "use server"
 
-import {
-  PUBLISH_CHECKLIST,
-  placeInputSchema,
-  readPlaceForm,
-} from "@/lib/place-input"
+import { checkPlaceForm, PUBLISH_CHECKLIST } from "@/lib/place-input"
 import { AdminError } from "@/lib/server/admin-access"
 import {
   addToMustTry,
@@ -19,7 +15,6 @@ import {
 } from "@/lib/server/location-search"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { z } from "zod"
 
 export interface ActionResult {
   message?: string
@@ -43,18 +38,13 @@ export async function savePlaceAction(
   placeId: string | null,
   formData: FormData
 ): Promise<ActionResult> {
-  const input = placeInputSchema.safeParse(readPlaceForm(formData))
-  if (!input.success) {
-    return {
-      message: "Check the highlighted fields.",
-      fieldErrors: z.flattenError(input.error).fieldErrors,
-    }
-  }
+  const { data, ...problems } = checkPlaceForm(formData)
+  if (!data) return problems
 
   let id = placeId
   try {
-    if (placeId) await updatePlace(placeId, input.data)
-    else id = await createPlace(input.data, readSuggestionId(formData))
+    if (placeId) await updatePlace(placeId, data)
+    else id = await createPlace(data, readSuggestionId(formData))
   } catch (error) {
     return toResult(error)
   }

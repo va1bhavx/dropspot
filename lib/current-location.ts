@@ -1,7 +1,8 @@
 import type { Coordinates } from "./distance"
 
 // Where the person is right now, kept only in memory while the page is open.
-// It's never stored or sent to our server.
+// It's never stored or sent to our server, unless a team member uses it as a
+// place's pin with "I'm here now" in the admin.
 
 export type LocationStatus =
   "off" | "asking" | "on" | "refused" | "unavailable" | "timed-out"

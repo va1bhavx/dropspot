@@ -42,13 +42,16 @@ Today's vibe list in `data/place-filters.ts` mixes the two. "Street food" and "D
 | Field | Required | Notes |
 |---|---|---|
 | Name, city, area | Yes | Areas are a list per city, so "Banjara Hills" is always spelled the same |
-| Position | Yes | Dragged by an editor (section 8) |
+| Position | Yes | Searched, dragged, typed as latitude and longitude, or "I'm here now" |
 | Category, vibes | Yes | See above |
 | **Why it's special** | Yes | One or two sentences. If nobody can write this, it isn't a gem. |
 | Description | Yes | |
 | Must try or must do | No | Dishes for food, "the rooftop at sunset" for others |
 | Best time to go | No | |
 | Good to know | No | The tip |
+| How to find it | No | Such as "blue gate behind the petrol pump" |
+| Famous places nearby | No | Up to five names, typed. They help in search too. |
+| Google Maps link | No | Only when Google finds the wrong place by name |
 | Cost for two, in ₹ | No | A number. The ₹ to ₹₹₹₹ level is worked out from it. |
 | Opening hours | No | Makes an "Open now" filter possible later |
 | Facts | No | Yes or no: veg friendly, Wi-Fi, power sockets, parking, family friendly, pet friendly |

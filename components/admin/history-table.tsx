@@ -36,6 +36,9 @@ const FIELD_LABELS: Record<string, string> = {
   mustTry: "must try",
   bestTime: "best time",
   tip: "good to know",
+  nearbyPlaces: "famous places nearby",
+  howToFind: "how to find it",
+  mapsLink: "Google Maps link",
 }
 
 function describePlaceChange(change: PlaceChange) {

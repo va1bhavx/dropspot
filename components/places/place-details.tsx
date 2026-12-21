@@ -18,6 +18,7 @@ import {
   getVibeLabel,
   type Place,
 } from "@/lib/places"
+import { toTitleCase } from "@/lib/title-case"
 import { cn } from "@/lib/utils"
 import {
   ArrowLeft01Icon,
@@ -176,6 +177,20 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
           {place.tip && (
             <DetailSection title="Good to know">
               <p>{place.tip}</p>
+            </DetailSection>
+          )}
+          {place.howToFind && (
+            <DetailSection title="How to find it">
+              <p>{place.howToFind}</p>
+            </DetailSection>
+          )}
+          {place.nearbyPlaces && place.nearbyPlaces.length > 0 && (
+            <DetailSection title="Famous places nearby">
+              <ul className="list-inside list-disc">
+                {place.nearbyPlaces.map((name) => (
+                  <li key={name}>{toTitleCase(name)}</li>
+                ))}
+              </ul>
             </DetailSection>
           )}
           {place.checkedAt && (

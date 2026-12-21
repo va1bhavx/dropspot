@@ -210,6 +210,12 @@ export const places = pgTable(
     mustTry: text("must_try").array().notNull().default([]),
     bestTime: text("best_time").notNull(),
     tip: text().notNull(),
+    /** Famous places nearby, as typed. Show them with toTitleCase(). */
+    nearbyPlaces: text("nearby_places").array().notNull().default([]),
+    /** Such as "Blue gate behind the petrol pump". Empty if easy to find. */
+    howToFind: text("how_to_find").notNull().default(""),
+    /** Only for places that Google Maps doesn't find by name */
+    mapsLink: text("maps_link").notNull().default(""),
     status: text({ enum: ["draft", "published", "closed"] })
       .notNull()
       .default("draft"),

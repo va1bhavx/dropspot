@@ -14,6 +14,12 @@ export interface Place {
   mustTry: string[]
   bestTime: string
   tip: string
+  /** Famous places nearby, which people already know, as the team typed them */
+  nearbyPlaces?: string[]
+  /** Help with spotting it once they're there */
+  howToFind?: string
+  /** Its Google Maps link, only when Google doesn't find it by name */
+  mapsLink?: string
   /** When the team last checked it, or empty if nobody has yet */
   checkedAt?: string | null
   /** A place this person added themselves, which only they can see */
@@ -61,7 +67,13 @@ export function filterPlaces(
 
   return places.filter((place) => {
     const matchesVibe = vibe === "all" || place.vibes.includes(vibe)
-    const searchable = [place.name, place.area, place.type, ...place.mustTry]
+    const searchable = [
+      place.name,
+      place.area,
+      place.type,
+      ...place.mustTry,
+      ...(place.nearbyPlaces ?? []),
+    ]
     const matchesSearch = normalize(searchable.join(" ")).includes(searchText)
     return matchesVibe && matchesSearch
   })
@@ -79,8 +91,9 @@ export function getPlaceSummary(place: Place) {
 }
 
 function getMapsQuery(place: Place) {
-  // Someone's own place may not be on Google Maps, so use its exact pin
-  if (place.isOwn) return `${place.lat},${place.lng}`
+  // Google Maps may not know someone's own place, or finds the wrong one when
+  // the team added a link, so use the exact pin
+  if (place.isOwn || place.mapsLink) return `${place.lat},${place.lng}`
   return encodeURIComponent(`${place.name}, ${place.area}, Hyderabad`)
 }
 
@@ -89,7 +102,20 @@ export function getPinMapsUrl({ lat, lng }: { lat: number; lng: number }) {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
 }
 
+/** Whether a link opens Google Maps, and not some other website. */
+export function isGoogleMapsLink(link: string) {
+  if (!URL.canParse(link)) return false
+  const { protocol, hostname, pathname } = new URL(link)
+  if (protocol !== "https:") return false
+  if (hostname === "maps.app.goo.gl") return true
+  if (hostname === "goo.gl") return pathname.startsWith("/maps/")
+  // google.com, www.google.co.in and maps.google.com
+  if (!/^(www\.|maps\.)?google\.(com|co\.in)$/.test(hostname)) return false
+  return hostname.startsWith("maps.") || pathname.startsWith("/maps")
+}
+
 export function getGoogleMapsUrl(place: Place) {
+  if (place.mapsLink) return place.mapsLink
   return `https://www.google.com/maps/search/?api=1&query=${getMapsQuery(place)}`
 }
 

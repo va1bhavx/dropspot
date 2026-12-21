@@ -22,6 +22,9 @@ export const getPublishedPlaces = cache(async (): Promise<Place[]> => {
       bestTime: places.bestTime,
       tip: places.tip,
       lastCheckedAt: places.lastCheckedAt,
+      nearbyPlaces: places.nearbyPlaces,
+      howToFind: places.howToFind,
+      mapsLink: places.mapsLink,
     })
     .from(places)
     .innerJoin(

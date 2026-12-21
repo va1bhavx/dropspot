@@ -1,4 +1,6 @@
 import { canEditPlace, canPublish } from "@/lib/admin-roles"
+import { isFarFromCity, roundPin } from "@/lib/coordinates"
+import type { Coordinates } from "@/lib/distance"
 import { getPageRange, type PageRequest } from "@/lib/pagination"
 import { MUST_TRY_LIMIT, NEW_AREA, type PlaceInput } from "@/lib/place-input"
 import { toSlug } from "@/lib/slug"
@@ -54,6 +56,9 @@ const contentColumns = {
   mustTry: places.mustTry,
   bestTime: places.bestTime,
   tip: places.tip,
+  nearbyPlaces: places.nearbyPlaces,
+  howToFind: places.howToFind,
+  mapsLink: places.mapsLink,
 }
 
 // Saved vibes are plain text, so an old vibe still loads after the list changes
@@ -177,9 +182,28 @@ export async function getAdminPlace(id: string) {
 
 export type AdminPlace = NonNullable<Awaited<ReturnType<typeof getAdminPlace>>>
 
-/** Adds the typed area if needed, and returns the place's content to save. */
+/** Throws when a pin is so far out that it must be a mistake. */
+async function requireNearCity(cityId: string, position: Coordinates) {
+  const [city] = await db
+    .select({ lat: cities.centerLat, lng: cities.centerLng })
+    .from(cities)
+    .where(eq(cities.id, cityId))
+  if (!city) throw new AdminError("That city doesn't exist.")
+  if (isFarFromCity(position, city)) {
+    throw new AdminError(
+      "That position is far outside the city. Check that latitude and longitude aren't swapped."
+    )
+  }
+}
+
+/** Adds the typed area if needed, and returns the place's checked content. */
 async function getContent(input: PlaceInput): Promise<PlaceContent> {
-  const { newAreaName, ...content } = input
+  const { newAreaName, ...typed } = input
+  await requireNearCity(typed.cityId, typed)
+  const content = {
+    ...typed,
+    ...roundPin(typed),
+  }
   if (content.areaId !== NEW_AREA) return content
 
   const areaId = toSlug(newAreaName)
@@ -265,6 +289,9 @@ function pickContent(place: AdminPlace): PlaceContent {
     mustTry: place.mustTry,
     bestTime: place.bestTime,
     tip: place.tip,
+    nearbyPlaces: place.nearbyPlaces,
+    howToFind: place.howToFind,
+    mapsLink: place.mapsLink,
   }
 }
 

@@ -1,6 +1,7 @@
 "use client"
 
 import FormSelect from "@/components/shared/form-select"
+import RequiredMark from "@/components/shared/required-mark"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { NEW_AREA } from "@/lib/place-input"
@@ -29,7 +30,9 @@ export default function AreaField({
   return (
     <>
       <Field data-invalid={Boolean(errors) || undefined}>
-        <FieldLabel htmlFor="place-area">Area</FieldLabel>
+        <FieldLabel htmlFor="place-area">
+          Area <RequiredMark />
+        </FieldLabel>
         <FormSelect
           id="place-area"
           name="areaId"
@@ -43,7 +46,9 @@ export default function AreaField({
       </Field>
       {areaId === NEW_AREA && (
         <Field data-invalid={Boolean(newAreaErrors) || undefined}>
-          <FieldLabel htmlFor="place-new-area">New area name</FieldLabel>
+          <FieldLabel htmlFor="place-new-area">
+            New area name <RequiredMark />
+          </FieldLabel>
           <Input
             id="place-new-area"
             name="newAreaName"

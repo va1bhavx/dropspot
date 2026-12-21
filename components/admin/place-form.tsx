@@ -2,6 +2,7 @@
 
 import { savePlaceAction, type ActionResult } from "@/app/admin/places/actions"
 import FormSelect from "@/components/shared/form-select"
+import RequiredMark from "@/components/shared/required-mark"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -16,12 +17,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { VIBES } from "@/data/place-filters"
+import { checkPlaceForm } from "@/lib/place-input"
 import type { AdminPlace, PlaceFormOptions } from "@/lib/server/admin-places"
 import type { AdminSuggestion } from "@/lib/server/admin-suggestions"
 import { useState, useTransition } from "react"
+import { flushSync } from "react-dom"
 import { toast } from "sonner"
 import AreaField from "./area-field"
-import LocationPicker from "./location-picker"
+import PlacePosition from "./place-position"
 
 interface PlaceFormProps {
   /** Leave out to add a new place */
@@ -37,6 +40,10 @@ const PRICE_OPTIONS = [1, 2, 3, 4].map((level) => ({
   value: String(level),
   label: "₹".repeat(level),
 }))
+
+/** Vibes are a group, so the first checkbox stands for all of them. */
+const FIRST_PROBLEM =
+  '[aria-invalid="true"], [data-invalid="true"] [role="checkbox"]'
 
 export default function PlaceForm({
   place,
@@ -63,14 +70,17 @@ export default function PlaceForm({
   const errorsFor = (name: string) =>
     errors[name]?.map((message) => ({ message }))
 
-  // A small helper keeps every text field the same
+  // A small helper keeps every text field the same. All of them are required.
   const textField = (
     name: keyof AdminPlace,
     label: string,
     props: React.ComponentProps<"input"> = {}
   ) => (
     <Field data-invalid={Boolean(errors[name]) || undefined}>
-      <FieldLabel htmlFor={`place-${name}`}>{label}</FieldLabel>
+      <FieldLabel htmlFor={`place-${name}`}>
+        {label}
+        <RequiredMark />
+      </FieldLabel>
       <Input
         id={`place-${name}`}
         name={name}
@@ -93,7 +103,17 @@ export default function PlaceForm({
     <form
       onSubmit={(event) => {
         event.preventDefault()
-        const formData = new FormData(event.currentTarget)
+        const form = event.currentTarget
+        const formData = new FormData(form)
+        // Checked here first, so mistakes show at once. The server checks again.
+        const { data, ...problems } = checkPlaceForm(formData)
+        if (!data) {
+          // Shown right away, so the first one can be focused
+          flushSync(() => setResult(problems))
+          form.querySelector<HTMLElement>(FIRST_PROBLEM)?.focus()
+          toast.error(problems.message)
+          return
+        }
         startSaving(async () => {
           const saved = await savePlaceAction(place?.id ?? null, formData)
           setResult(saved)
@@ -105,6 +125,9 @@ export default function PlaceForm({
       {suggestion && (
         <input type="hidden" name="suggestionId" value={suggestion.id} />
       )}
+      <p className="mb-4 text-xs text-muted-foreground">
+        Fields with a <span className="text-destructive">*</span> are required.
+      </p>
       <fieldset
         disabled={isLocked || isSaving}
         className="grid gap-6 lg:grid-cols-2"
@@ -118,7 +141,9 @@ export default function PlaceForm({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor="place-city">City</FieldLabel>
+              <FieldLabel htmlFor="place-city">
+                City <RequiredMark />
+              </FieldLabel>
               <FormSelect
                 id="place-city"
                 name="cityId"
@@ -143,7 +168,9 @@ export default function PlaceForm({
           </div>
 
           <Field data-invalid={Boolean(errors.priceLevel) || undefined}>
-            <FieldLabel htmlFor="place-price">Price</FieldLabel>
+            <FieldLabel htmlFor="place-price">
+              Price <RequiredMark />
+            </FieldLabel>
             <FormSelect
               id="place-price"
               name="priceLevel"
@@ -155,7 +182,9 @@ export default function PlaceForm({
           </Field>
 
           <FieldSet data-invalid={Boolean(errors.vibes) || undefined}>
-            <FieldLegend variant="label">Vibes, up to four</FieldLegend>
+            <FieldLegend variant="label" className="flex gap-2">
+              Vibes, up to four <RequiredMark />
+            </FieldLegend>
             <div className="grid grid-cols-2 gap-2">
               {VIBES.map((vibe) => (
                 <Label
@@ -175,7 +204,9 @@ export default function PlaceForm({
           </FieldSet>
 
           <Field data-invalid={Boolean(errors.description) || undefined}>
-            <FieldLabel htmlFor="place-description">Description</FieldLabel>
+            <FieldLabel htmlFor="place-description">
+              Description <RequiredMark />
+            </FieldLabel>
             <Textarea
               id="place-description"
               name="description"
@@ -206,7 +237,9 @@ export default function PlaceForm({
           })}
 
           <Field data-invalid={Boolean(errors.tip) || undefined}>
-            <FieldLabel htmlFor="place-tip">Good to know</FieldLabel>
+            <FieldLabel htmlFor="place-tip">
+              Good to know <RequiredMark />
+            </FieldLabel>
             <Textarea
               id="place-tip"
               name="tip"
@@ -220,19 +253,20 @@ export default function PlaceForm({
         </FieldGroup>
 
         <div className="flex flex-col gap-3">
-          <h2 className="text-sm font-medium">Position</h2>
           {city && (
-            <LocationPicker
+            <PlacePosition
+              place={place}
               initialPosition={
                 startPosition
                   ? { lat: startPosition.lat, lng: startPosition.lng }
-                  : { lat: city.centerLat, lng: city.centerLng }
+                  : null
               }
               city={{
                 name: city.name,
                 lat: city.centerLat,
                 lng: city.centerLng,
               }}
+              errors={errors}
             />
           )}
           <Button type="submit" className="h-10 text-sm lg:self-start">

@@ -236,6 +236,10 @@ Never put private information in the URL.
 - **Reviews** are looked after at `/admin/reviews` by editors and super admins, through `lib/server/admin-reviews.ts` (see Reviews).
 - "Mark as checked" sets a published place's `lastCheckedAt`, which people see as "Checked by DropSpot on…". Use it only after really checking.
 - Admin forms use `onSubmit`, not a form `action`, because React empties a form after an action and the person would lose what they typed.
+- A new place has no position until someone sets it: by search, by dragging the pin, by typing or pasting latitude and longitude (`CoordinateFields`), or with "I'm here now". The server refuses a pin more than 100 km from the city, because the numbers were probably swapped.
+- **Famous places nearby** are names the team types with `TagInput`, kept in `nearby_places` as typed. Show them with `toTitleCase()`. Explore's search looks through them too.
+- Every required field in the place form has a `RequiredMark`. The rules are in `checkPlaceForm()` in `lib/place-input.ts`, used in the browser and again on the server, so add or remove the star when a rule changes.
+- `maps_link` is only for places Google Maps doesn't find by name. With it set, our link opens it, and Directions go to the exact pin.
 - Finding a position uses OpenStreetMap's free search in `lib/server/location-search.ts`. Its rules: search only on a button press, at most one search a second, and name the app. See [the Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/). Set `LOCATION_SEARCH_DISABLED=true` to turn it off; dragging the pin still works.
 
 ## Emails
@@ -268,7 +272,7 @@ Never put private information in the URL.
 ## Distances
 
 - Distances are straight lines, worked out in the browser with `getDistanceKm()` and shown with `formatDistance()` from `lib/distance.ts`. Always say "in a straight line" where there's room. For the real route, link to Google Maps with `getDirectionsUrl()`.
-- Someone's current location lives only in memory, in `lib/current-location.ts`. Never store it or send it to our server. Read it with `useCurrentLocation()`, and a place's distance with `useDistanceTo(place)`.
+- Someone's current location lives only in memory, in `lib/current-location.ts`. Never store it or send it to our server. The one exception is "I'm here now" in the admin's place form, where a team member chooses to make it the place's pin. Read it with `useCurrentLocation()`, and a place's distance with `useDistanceTo(place)`.
 - A home is kept like saved spots: in the browser, and in the account when logged in. Change it only with `setHome()` and `removeHome()` from `lib/home-location.ts`, which round it to about 100 m. Read it with `useHomeLocation()`.
 - Whether distances are measured from home or from here is chosen with `DistanceFromSwitch`. Screens read the result with `useDistanceFrom()` or `useDistanceTo(place)`, never by checking home and location themselves.
 - Ask for the location only with `requestCurrentLocation()` or `measureFromHere()`, after someone taps a button. Never when a page opens.
