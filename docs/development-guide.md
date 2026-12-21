@@ -313,6 +313,7 @@ Never put private information in the URL.
 - Only their owner sees them, and never in Explore. Where saved spots are shown, read places with `useAllPlaces()`, which adds them to ours. Explore and the admin use `usePlaces()`.
 - An own place has `isOwn` set, an empty `mustTry`, `vibes`, `bestTime` and `tip`, and no public page. Hide what's empty, and don't offer Share.
 - `hooks/use-map-places.ts` decides which pins the map shows on each page.
+- `getPinSizes()` in `lib/pin-sizes.ts` decides how much each pin shows: its name, only its emoji, or a dot, so pins don't cover each other. Its sizes match `PlacePin`, so change both together.
 
 ## Profile
 

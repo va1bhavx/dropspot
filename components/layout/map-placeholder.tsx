@@ -3,14 +3,14 @@
 import HomePin from "@/components/map/home-pin"
 import MapMarker from "@/components/map/map-marker"
 import PlaceMapCard from "@/components/map/place-map-card"
-import PlacePin from "@/components/map/place-pin"
+import PlacePins from "@/components/map/place-pins"
 import YouDot from "@/components/map/you-dot"
 import { useCurrentLocation } from "@/hooks/use-current-location"
 import { useHomeLocation } from "@/hooks/use-home-location"
 import { MAP_STYLES } from "@/lib/map-styles"
 import { HYDERABAD_CENTER, type Place } from "@/lib/places"
 import * as maplibregl from "maplibre-gl"
-import { useEffect, useEffectEvent, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
 import { Button } from "../ui/button"
 import MapBrand from "./map-brand"
 import MapCredits from "./map-credits"
@@ -57,6 +57,12 @@ export function CityMap({
   const [readyMap, setReadyMap] = useState<maplibregl.Map | null>(null)
   const home = useHomeLocation()
   const { position: here } = useCurrentLocation()
+
+  // The selected place has a card instead of a pin
+  const otherPlaces = useMemo(
+    () => places.filter((place) => place.id !== selectedPlace?.id),
+    [places, selectedPlace?.id]
+  )
 
   // 1. Initialize MapLibre once
   useEffect(() => {
@@ -172,25 +178,19 @@ export function CityMap({
           <YouDot />
         </MapMarker>
       )}
-      {readyMap &&
-        places
-          .filter((place) => place.id !== selectedPlace?.id)
-          .map((place) => (
-            <MapMarker
-              key={place.id}
-              map={readyMap}
-              lat={place.lat}
-              lng={place.lng}
-            >
-              <PlacePin place={place} onSelect={onSelectPlace} />
-            </MapMarker>
-          ))}
+      {readyMap && (
+        <PlacePins
+          map={readyMap}
+          places={otherPlaces}
+          onSelect={onSelectPlace}
+        />
+      )}
       {readyMap && selectedPlace && (
         <MapMarker
           map={readyMap}
           lat={selectedPlace.lat}
           lng={selectedPlace.lng}
-          isOnTop
+          layer="front"
         >
           <PlaceMapCard
             place={selectedPlace}

@@ -4,11 +4,14 @@ import * as maplibregl from "maplibre-gl"
 import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 
+/** Which markers are drawn over others. */
+const LAYERS = { back: "0", middle: "1", front: "2" }
+
 interface MapMarkerProps {
   map: maplibregl.Map
   lat: number
   lng: number
-  isOnTop?: boolean
+  layer?: keyof typeof LAYERS
   /** "bottom" points at the spot from above. "center" sits on it, with no pointer. */
   anchor?: "bottom" | "center"
   children: React.ReactNode
@@ -19,7 +22,7 @@ export default function MapMarker({
   map,
   lat,
   lng,
-  isOnTop = false,
+  layer = "middle",
   anchor = "bottom",
   children,
 }: MapMarkerProps) {
@@ -29,11 +32,11 @@ export default function MapMarker({
     const marker = new maplibregl.Marker({ element, anchor })
       .setLngLat([lng, lat])
       .addTo(map)
-    if (isOnTop) marker.getElement().style.zIndex = "1"
+    marker.getElement().style.zIndex = LAYERS[layer]
     return () => {
       marker.remove()
     }
-  }, [map, element, lat, lng, isOnTop, anchor])
+  }, [map, element, lat, lng, layer, anchor])
 
   if (anchor === "center") return createPortal(children, element)
 

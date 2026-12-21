@@ -120,6 +120,13 @@
       "when": 1797877702064,
       "tag": "0016_add_place_details",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797879369100,
+      "tag": "0017_add_hidden_gems",
+      "breakpoints": true
     }
   ]
 }
