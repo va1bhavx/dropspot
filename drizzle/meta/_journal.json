@@ -113,6 +113,13 @@
       "when": 1797874687833,
       "tag": "0015_type_nearby_places",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797877702064,
+      "tag": "0016_add_place_details",
+      "breakpoints": true
     }
   ]
 }
