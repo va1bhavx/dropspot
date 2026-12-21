@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/input-group"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import { VIBE_FILTERS } from "@/data/place-filters"
 import {
   clearExploreFilters,
   setExploreFilters,
@@ -25,7 +24,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { useState } from "react"
 
 export default function ExploreSidebarContent() {
-  const { filters, places } = useExplore()
+  const { filters, vibeOptions, places } = useExplore()
   // The URL updates slightly later, so typing needs its own state
   const [search, setSearch] = useState(filters.search)
 
@@ -54,7 +53,7 @@ export default function ExploreSidebarContent() {
 
       <FilterChips
         label="Filter by vibe"
-        options={VIBE_FILTERS}
+        options={vibeOptions}
         value={filters.vibe}
         onValueChange={(vibe) => setExploreFilters({ vibe })}
       />

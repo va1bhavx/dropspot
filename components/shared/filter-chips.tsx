@@ -4,7 +4,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 interface FilterChipsProps<Value extends string> {
   label: string
-  options: readonly { value: Value; label: string }[]
+  /** With a `count`, the chip also shows how many things it holds. */
+  options: readonly { value: Value; label: string; count?: number }[]
   value: Value
   onValueChange: (value: Value) => void
 }
@@ -34,6 +35,11 @@ export default function FilterChips<Value extends string>({
             className="rounded-lg aria-pressed:bg-primary aria-pressed:text-primary-foreground"
           >
             {option.label}
+            {option.count !== undefined && (
+              <span className="text-[0.85em] tabular-nums opacity-70">
+                {option.count}
+              </span>
+            )}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

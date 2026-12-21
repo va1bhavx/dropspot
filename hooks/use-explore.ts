@@ -39,6 +39,11 @@ export function useExplore() {
 
   return {
     filters,
+    /** Every vibe, with how many places match it and the current search. */
+    vibeOptions: VIBE_FILTERS.map((option) => ({
+      ...option,
+      count: filterPlaces(allPlaces, { ...filters, vibe: option.value }).length,
+    })),
     places: sortByFavouriteVibes(
       filterPlaces(allPlaces, filters),
       favouriteVibes
