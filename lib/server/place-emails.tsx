@@ -11,7 +11,7 @@ import SuggestionLiveEmail, {
   getSuggestionLiveSubject,
 } from "@/components/emails/suggestion-live-email"
 import type { AdminUser } from "@/lib/server/admin-access"
-import { getSuperAdminEmails } from "@/lib/server/admin-access"
+import { getSuperAdminEmails } from "@/lib/server/super-admins"
 import { ADMIN_URL } from "@/lib/emails"
 import { getPlacePath, SITE_URL } from "@/lib/seo"
 import { and, asc, eq, inArray } from "drizzle-orm"

@@ -150,6 +150,30 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Counting visits">
+        <p>
+          We count which pages and places people open, so we know what&apos;s
+          useful. Our hosting company, Vercel, does this without cookies. For
+          each view it records the page, the time, the website you came from,
+          your rough location (such as your city) and your type of device and
+          browser. To count one person&apos;s views together, it uses a code
+          made from your visit, which it throws away after 24 hours.
+        </p>
+        <p>
+          It isn&apos;t linked to your account, and we don&apos;t include what
+          you search for or the places you add yourself.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="When something breaks">
+        <p>
+          If you see an error screen, your browser tells us the page, what went
+          wrong and your browser&apos;s type and version, so we can fix it. It
+          reaches our team by email. We don&apos;t add who you are, and we
+          remove email addresses from the message.
+        </p>
+      </LegalSection>
+
       <LegalSection title="If you help run DropSpot">
         <p>
           If we invite you to our team, we keep your email address and role, and
@@ -172,7 +196,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Resend</strong> sends our emails, such as login codes, so it
-            receives your email address and the email&apos;s content.
+            receives your email address and the email&apos;s content. It also
+            delivers our error reports to our team.
           </li>
           <li>
             <strong>Google</strong> confirms who you are, if you log in with
@@ -192,8 +217,9 @@ export default function PrivacyPage() {
             on. The messages are encrypted, so it can&apos;t read them.
           </li>
           <li>
-            <strong>Our hosting company</strong> receives your IP address when
-            you open DropSpot, as every website&apos;s host does.
+            <strong>Vercel</strong> hosts DropSpot, so it receives your IP
+            address when you open it, as every website&apos;s host does. It also
+            counts visits for us.
           </li>
         </ul>
       </LegalSection>

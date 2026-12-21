@@ -5,6 +5,7 @@ import { cache } from "react"
 import { auth } from "./auth"
 import { db } from "./db"
 import { teamMembers } from "./db/schema"
+import { isSuperAdminEmail } from "./super-admins"
 
 /** An error whose message is safe and useful to show in the admin area. */
 export class AdminError extends Error {}
@@ -14,17 +15,6 @@ export interface AdminUser {
   name: string
   email: string
   role: AdminRole
-}
-
-export function getSuperAdminEmails() {
-  return (process.env.SUPER_ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean)
-}
-
-export function isSuperAdminEmail(email: string) {
-  return getSuperAdminEmails().includes(email.toLowerCase())
 }
 
 /** The logged-in person's admin role, or null if they may not use the admin. */

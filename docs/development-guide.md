@@ -256,6 +256,16 @@ Never put private information in the URL.
 - Emails people can turn off have a column on `profiles`, changed in Settings through `lib/server/email-settings.ts`. Check it before sending, as `emailSuggestersAboutPublish()` does. Emails the team gets because of their role aren't switches.
 - Login codes are sent by Neon Auth, through Resend's SMTP set up in the Neon Console. Their wording comes from Neon, not from `components/emails/`.
 
+## Visitor counts and error alerts
+
+- `VisitorCounts` in the root layout counts page views with Vercel Web Analytics, without cookies. A place opened in Explore counts as a view of its own page. Nothing after the "?" is sent, the admin isn't counted, and neither are places people add themselves. Keep it that way: the privacy page promises it.
+- The free plan counts 50,000 views a month and keeps them for a month. Custom events need a paid plan, so don't add `track()` calls.
+- Errors are emailed to super admins by `alertAboutError()` in `lib/server/error-alerts.tsx`, only on the live site (`VERCEL_ENV` is `production`). Server errors arrive through `instrumentation.ts`. Error screens call `useReportCrash(error)`, so add it to any new one.
+- An error our code catches isn't reported. Let unexpected errors throw, or call `alertAboutError()`.
+- Each error is emailed at most once a day, and at most `ALERTS_PER_DAY` a day in all, because login codes share Resend's allowance. The rest are in Vercel's logs.
+- `cleanErrorText()` hides email addresses, database values and anything after a "?" before an alert is sent.
+- Alerts can't tell you when the whole site is down, because then nothing is running to send them.
+
 ## Notifications
 
 - Notifications are web push: they arrive when DropSpot is closed. On iPhones they work only after adding DropSpot to the Home Screen.

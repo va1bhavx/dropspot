@@ -4,6 +4,10 @@ import NewDraftEmail, {
   getNewDraftSubject,
   type NewDraftEmailProps,
 } from "./new-draft-email"
+import ErrorAlertEmail, {
+  getErrorAlertSubject,
+  type ErrorAlertEmailProps,
+} from "./error-alert-email"
 import PlaceLiveEmail, {
   getPlaceLiveSubject,
   type PlaceLiveEmailProps,
@@ -96,6 +100,14 @@ const reviewReported: ReviewReportedEmailProps = {
   reviewsUrl: `${ADMIN_URL}/reviews`,
 }
 
+const errorAlert: ErrorAlertEmailProps = {
+  source: "browser",
+  where: "/explore",
+  message: "Cannot read properties of undefined (reading 'name')",
+  details: "TypeError: Cannot read properties of undefined\n    at PlaceList",
+  browser: "Chrome 142 on Android",
+}
+
 /** Every email, with sample details, for the admin's preview page. */
 export const EMAIL_PREVIEWS = [
   {
@@ -184,6 +196,15 @@ export const EMAIL_PREVIEWS = [
     to: "editor@example.com",
     subject: getReviewReportedSubject(reviewReported),
     email: <ReviewReportedEmail {...reviewReported} />,
+  },
+  {
+    id: "error-alert",
+    name: "Something broke",
+    whenSent:
+      "The server has an error, or someone sees an error screen. Goes to super admins, at most once a day for each error.",
+    to: "super-admin@example.com",
+    subject: getErrorAlertSubject(errorAlert),
+    email: <ErrorAlertEmail {...errorAlert} />,
   },
 ]
 

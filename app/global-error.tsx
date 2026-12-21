@@ -1,12 +1,15 @@
 "use client"
 
+import { useReportCrash } from "@/hooks/use-report-crash"
 import "./globals.css"
 
 /**
  * The last resort, for when the root layout itself breaks. It replaces the
  * whole document, so it's kept plain and depends on as little as possible.
  */
-export default function GlobalError() {
+export default function GlobalError({ error }: { error: unknown }) {
+  useReportCrash(error)
+
   return (
     <html lang="en">
       <body>

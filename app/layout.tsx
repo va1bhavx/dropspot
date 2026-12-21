@@ -1,11 +1,13 @@
 import { Geist, Geist_Mono, DM_Sans, Merriweather } from "next/font/google"
 import "maplibre-gl/dist/maplibre-gl.css"
 import "./globals.css"
+import VisitorCounts from "@/components/analytics/visitor-counts"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { SITE_NAME, SITE_URL } from "@/lib/seo"
 import { cn } from "@/lib/utils"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 const merriweatherHeading = Merriweather({
   subsets: ["latin"],
@@ -48,6 +50,9 @@ export default function RootLayout({
         <ThemeProvider>
           {children}
           <Toaster position="top-center" />
+          <Suspense>
+            <VisitorCounts />
+          </Suspense>
         </ThemeProvider>
       </body>
     </html>

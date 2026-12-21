@@ -2,13 +2,18 @@
 
 import EmptyState from "@/components/shared/empty-state"
 import { Button } from "@/components/ui/button"
+import { useReportCrash } from "@/hooks/use-report-crash"
 
 interface PageErrorProps {
+  error: unknown
+
   retry: () => void
 }
 
 /** Shown in the panel when one page breaks. The map and menu keep working. */
-export default function PageError({ retry }: PageErrorProps) {
+export default function PageError({ error, retry }: PageErrorProps) {
+  useReportCrash(error)
+
   return (
     <div role="alert">
       <EmptyState
