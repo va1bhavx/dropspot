@@ -4,6 +4,9 @@ import { z } from "zod"
 /** The area select's value when someone types a new area instead. */
 export const NEW_AREA = "new"
 
+/** How many dishes "Must try" can have. */
+export const MUST_TRY_LIMIT = 6
+
 export const PUBLISH_CHECKLIST = [
   { name: "isOpen", label: "It's still open." },
   {
@@ -33,7 +36,9 @@ export const placeInputSchema = z
       .min(1, "Pick at least one vibe.")
       .max(4, "Pick up to four vibes."),
     description: text(500),
-    mustTry: z.array(z.string().trim().min(1).max(60)).max(6, "Up to six."),
+    mustTry: z
+      .array(z.string().trim().min(1).max(60))
+      .max(MUST_TRY_LIMIT, "Up to six."),
     bestTime: text(80),
     tip: text(300),
   })

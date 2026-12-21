@@ -11,12 +11,15 @@ import { toast } from "sonner"
 interface SpotStatusToggleProps {
   place: Place
   hasLabels?: boolean
+  /** Called when they mark it as visited */
+  onVisited?: () => void
 }
 
 /** "Want to go" and "Visited" buttons. Pressing the active one removes the spot. */
 export default function SpotStatusToggle({
   place,
   hasLabels = false,
+  onVisited,
 }: SpotStatusToggleProps) {
   const { statuses } = useSavedSpots()
   const savedStatus = statuses[place.id]
@@ -27,6 +30,7 @@ export default function SpotStatusToggle({
     )
     if (status) {
       saveSpot(place.id, status.value)
+      if (status.value === "visited") onVisited?.()
       return
     }
     const undo = removeSpot(place.id)

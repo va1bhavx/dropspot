@@ -4,7 +4,7 @@ How code is written in this project. It applies to every developer and every AI 
 
 **The goal:** a developer who has never seen this project can open any file, understand it and change it safely, without AI help.
 
-What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md). The plan for showing distances from home or from where someone is, is in [distance-plan.md](distance-plan.md). The plan for adding a spot from a screenshot or a pin is in [add-spot-plan.md](add-spot-plan.md). The plan for the admin link, settings, feedback board and terms is in [settings-feedback-plan.md](settings-feedback-plan.md). The plan for creative daily notifications is in [nudges-plan.md](nudges-plan.md).
+What we're building is in [user-flow.md](user-flow.md). Backend plans are in [technical-guide.md](technical-guide.md). The plan for the admin area and more cities is in [admin-and-cities-plan.md](admin-and-cities-plan.md). The plan for showing distances from home or from where someone is, is in [distance-plan.md](distance-plan.md). The plan for adding a spot from a screenshot or a pin is in [add-spot-plan.md](add-spot-plan.md). The plan for the admin link, settings, feedback board and terms is in [settings-feedback-plan.md](settings-feedback-plan.md). The plan for creative daily notifications is in [nudges-plan.md](nudges-plan.md). The plan for reviews is in [reviews-plan.md](reviews-plan.md).
 
 ## The main rules
 
@@ -87,6 +87,7 @@ A dynamic component gets its content through props, so different pages can use i
 Start simple, and move a component to `shared/` when a second feature needs it.
 
 **A good dynamic component**
+
 - takes data and callbacks through props, and knows nothing about the feature using it
 - has only the props that are needed now
 - uses `children` for flexible content
@@ -110,6 +111,7 @@ If a component collects many `showX` or `isY` props, split it.
 ## Splitting files
 
 Split a file when:
+
 - it does more than one job
 - a part of it has its own state
 - you have to scroll around to follow it
@@ -145,6 +147,7 @@ Never show a long list all at once. It starts with 10 items, set by `PAGE_SIZE` 
 ## Modals and sheets
 
 Every modal or sheet must:
+
 - use `ResponsiveModal`, which shows a dialog on big screens and a bottom sheet on phones
 - keep its open state in the URL, so a refresh doesn't close it
 - render in a portal, which shadcn's `Dialog` and `Drawer` already do
@@ -188,6 +191,7 @@ Never put private information in the URL.
   ```
 
   Its banner, and its place in the sitemap, follow from that. Set `isPrivate` for pages that show someone's own data.
+
 - Every place has its own page at `/place/<id>`, with its own banner. Share that link, not the address bar's.
 - Banners are components in `components/banners/`. See one at `/banners/explore` or `/banners/places/cafe-niloufer`. They become images when the site is built.
 
@@ -206,6 +210,17 @@ Never put private information in the URL.
 - Never delete a place or change its id, because people's spots and lists keep it. Mark it closed instead.
 - Pages read places when the site is built. A place published later gets its page and banner on its first visit. Publishing or editing a place in the admin refreshes the public pages with `refreshPublicPages()`, so no deploy is needed.
 
+## Reviews
+
+- Reviews are in `reviews`, one per person for each place. `PlaceReviews` shows them at the bottom of `PlaceDetails`, so they appear in Explore and on the place's own page. A person's own places have none.
+- They load in the browser with `usePlaceReviews()`, because place pages are built ahead of time.
+- `getPlaceReviews()` in `lib/server/reviews.ts` decides what everyone sees: a first name (if they chose to show it) and one of our pictures. Never send an email, last name, Google photo or account id to the browser.
+- The choices, limits and the check for links and phone numbers are in `lib/review-rules.ts`, used by the form and the server.
+- The score shows after `MIN_REVIEWS_FOR_SCORE` reviews. The team's own reviews are marked and don't count.
+- A favourite someone types is kept in `own_pick` and shows only on their own review. The team sees totals with `getOwnPicks()`, and `addToMustTry()` puts one on the place. `mergePicks()` then counts it as that dish everywhere.
+- Never add made-up reviews, never call one "verified", and never hide one for being negative.
+- "Clear my data" keeps reviews. Deleting the account deletes them.
+
 ## Admin area
 
 - The admin lives at `/admin`. Search engines are told to skip it. The app links to it only for the team: `useIsTeamMember()` asks `/api/admin-access`, which answers only yes or no, so the super admin list never reaches the browser. The link is only a shortcut: admin pages check access themselves.
@@ -218,6 +233,8 @@ Never put private information in the URL.
 - Every change to a place is saved in `place_changes`, and every team change in `team_changes`, with who made it. History shows both; only super admins see team changes. Edits can be undone from History.
 - **Suggestions** from people are in `place_suggestions`, read and changed through `lib/server/admin-suggestions.ts` by editors and super admins. A draft made from one is linked by `createPlace(input, suggestionId)`. Publishing it calls `completeSuggestions()`, which turns the person's own spot into the place and emails them. Never show the team who suggested a place.
 - **Feedback** from people is in `feedback`, shown to everyone logged in at `/feedback` without names, through `lib/server/feedback.ts`. Editors and super admins move and hide reports through `lib/server/admin-feedback.ts`; every move and hide is saved in `feedback_changes`. Never show the public board who sent a report.
+- **Reviews** are looked after at `/admin/reviews` by editors and super admins, through `lib/server/admin-reviews.ts` (see Reviews).
+- "Mark as checked" sets a published place's `lastCheckedAt`, which people see as "Checked by DropSpot on…". Use it only after really checking.
 - Admin forms use `onSubmit`, not a form `action`, because React empties a form after an action and the person would lose what they typed.
 - Finding a position uses OpenStreetMap's free search in `lib/server/location-search.ts`. Its rules: search only on a button press, at most one search a second, and name the app. See [the Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/). Set `LOCATION_SEARCH_DISABLED=true` to turn it off; dragging the pin still works.
 
@@ -310,6 +327,7 @@ Never put private information in the URL.
 ## Writing readable code
 
 **Names**
+
 - Files: `kebab-case.tsx`
 - Components and types: `PascalCase`
 - Functions and variables: `camelCase`
@@ -317,17 +335,20 @@ Never put private information in the URL.
 - Use full words: `screenshot`, not `ss`
 
 **TypeScript**
+
 - Describe props with an `interface` named `<Component>Props`.
 - Don't use `any`.
 - Import with `@/`. Use `./` only for files in the same folder.
 
 **Components**
+
 - Use Server Components by default. Add `"use client"` only for state, effects, browser features or event handlers.
 - Keep state in the lowest component that needs it.
 - Don't use an effect for something you can calculate while rendering.
 - Our components use `export default`. Keep the named exports in shadcn files.
 
 **Comments**
+
 - Explain **why**, not what. Most code needs none.
 - Add a one-line description above shared components and hooks.
 
@@ -372,6 +393,7 @@ pnpm build
 ```
 
 Then check:
+
 - [ ] I looked for an existing or shadcn component first
 - [ ] Each file has one job
 - [ ] Shared components know nothing about one feature

@@ -10,7 +10,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of use"
-      updatedOn="19 December 2026"
+      updatedOn="21 December 2026"
       intro={
         <>
           These are the rules for using DropSpot. By using it, you agree to
@@ -53,8 +53,8 @@ export default function TermsPage() {
 
       <LegalSection title="What you send us">
         <p>
-          This covers places you add, places you suggest to DropSpot, and
-          feedback.
+          This covers places you add, places you suggest to DropSpot, feedback
+          and reviews.
         </p>
         <ul>
           <li>Only send what you&apos;re allowed to share.</li>
@@ -68,8 +68,10 @@ export default function TermsPage() {
             your name. Don&apos;t put personal details in it.
           </li>
           <li>
-            What you send stays yours. You let us use your suggestions and
-            feedback to run and improve DropSpot.
+            What you send stays yours. You let us use your suggestions, feedback
+            and reviews to run and improve DropSpot. We may also share totals
+            from reviews, such as a place&apos;s favourite dish, in our posts,
+            but never your name or words unless you agree.
           </li>
         </ul>
       </LegalSection>
@@ -83,6 +85,28 @@ export default function TermsPage() {
           <li>
             Once a place is added, it&apos;s DropSpot&apos;s place, shown to
             everyone. It stays on DropSpot even if you delete your account.
+          </li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="Reviews">
+        <ul>
+          <li>
+            <strong>Everyone can read reviews,</strong> even without an account.
+            You choose whether yours shows your first name.
+          </li>
+          <li>
+            Only review places you&apos;ve been to, and say what you really
+            think. Don&apos;t review your own business or a competitor&apos;s,
+            and don&apos;t take money or gifts for a review.
+          </li>
+          <li>
+            We don&apos;t hide a review for being negative. We hide spam, abuse,
+            personal details and reviews of the wrong place.
+          </li>
+          <li>
+            Reviews are people&apos;s own opinions, not ours. Ones from our team
+            say so, and don&apos;t count in the score.
           </li>
         </ul>
       </LegalSection>

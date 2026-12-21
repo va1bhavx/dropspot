@@ -21,6 +21,7 @@ export const getPublishedPlaces = cache(async (): Promise<Place[]> => {
       mustTry: places.mustTry,
       bestTime: places.bestTime,
       tip: places.tip,
+      lastCheckedAt: places.lastCheckedAt,
     })
     .from(places)
     .innerJoin(
@@ -29,7 +30,10 @@ export const getPublishedPlaces = cache(async (): Promise<Place[]> => {
     )
     .where(eq(places.status, "published"))
     .orderBy(asc(places.position))
-  return rows
+  return rows.map(({ lastCheckedAt, ...place }) => ({
+    ...place,
+    checkedAt: lastCheckedAt?.toISOString() ?? null,
+  }))
 })
 
 export async function getPublishedPlace(id: string) {

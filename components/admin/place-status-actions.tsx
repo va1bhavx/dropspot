@@ -5,7 +5,7 @@ import { openUrlModal } from "@/hooks/use-url-modal"
 import { usePlaceStatusChange } from "@/hooks/use-place-status-change"
 import type { PlaceStatus } from "@/lib/server/admin-places"
 import { getPlacePath } from "@/lib/seo"
-import { LinkSquare02Icon } from "@hugeicons/core-free-icons"
+import { LinkSquare02Icon, Tick02Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
 interface PlaceStatusActionsProps {
@@ -14,7 +14,7 @@ interface PlaceStatusActionsProps {
   canPublish: boolean
 }
 
-/** The buttons beside a place's name: view it, close it or reopen it. */
+/** The buttons beside a place's name: view it, mark it checked, close it or reopen it. */
 export default function PlaceStatusActions({
   placeId,
   status,
@@ -34,6 +34,17 @@ export default function PlaceStatusActions({
           <HugeiconsIcon icon={LinkSquare02Icon} aria-hidden="true" />
           View on site
         </a>
+      )}
+      {canPublish && status === "published" && (
+        <Button
+          variant="outline"
+          className="h-9"
+          disabled={isChanging}
+          onClick={() => changeStatus("check")}
+        >
+          <HugeiconsIcon icon={Tick02Icon} aria-hidden="true" />
+          Mark as checked
+        </Button>
       )}
       {canPublish && status !== "closed" && (
         <Button

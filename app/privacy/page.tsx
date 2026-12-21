@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updatedOn="20 December 2026"
+      updatedOn="21 December 2026"
       intro={
         <>
           DropSpot helps you save places in Hyderabad on your own map. We keep
@@ -56,7 +56,8 @@ export default function PrivacyPage() {
           <li>
             <strong>Your name and picture,</strong> from Google if you log in
             with it, or the ones you add yourself. Both are optional. They show
-            on your profile, and our team sees your name with feedback you send.
+            on your profile, and our team sees your name with feedback and
+            reviews you send.
           </li>
           <li>
             <strong>Your spots, lists and favourite vibes,</strong> so you can
@@ -80,6 +81,20 @@ export default function PrivacyPage() {
             sees your reports on the Feedback board, without your name. Our team
             sees your name, email and browser, to look into it and email you
             when it moves.
+          </li>
+          <li>
+            <strong>Reviews you write,</strong> with your answer, the dishes you
+            pick or type, your tip and the date. Everyone can read them, even
+            without an account. They show your first name and, if you picked one
+            of our pictures, that picture. Turn that off when you write it, and
+            it says &quot;A DropSpot user&quot;. Never your email or Google
+            photo. Our team sees your name and email, to deal with spam. We may
+            share totals in our posts, such as how many people love a dish, but
+            never who.
+          </li>
+          <li>
+            <strong>Reviews you report,</strong> and the reason. We don&apos;t
+            tell anyone who reported a review.
           </li>
           <li>
             <strong>Your email choices,</strong> such as whether to email you
@@ -194,8 +209,12 @@ export default function PrivacyPage() {
             To remove your spots, the places you added and suggested, lists,
             favourite vibes and home, open{" "}
             <Link href="/settings">Settings</Link> and choose &quot;Clear my
-            data&quot;. It keeps your feedback, which isn&apos;t part of your
-            map.
+            data&quot;. It keeps your feedback and reviews, which aren&apos;t
+            part of your map.
+          </li>
+          <li>
+            To delete one review, open the place, choose &quot;Edit&quot; on
+            your review, then &quot;Delete my review&quot;.
           </li>
           <li>
             To get a copy of everything we keep, choose &quot;Download my
@@ -204,8 +223,8 @@ export default function PrivacyPage() {
           <li>
             To delete your whole account, choose &quot;Delete my account&quot;
             in Settings. It deletes your login and everything saved in it at
-            once, including your feedback. Places you suggested that are already
-            on DropSpot stay.
+            once, including your feedback and reviews. Places you suggested that
+            are already on DropSpot stay.
           </li>
           <li>
             To correct your data, email us from the address you log in with.

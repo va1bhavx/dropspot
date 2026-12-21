@@ -20,6 +20,10 @@ import NewSuggestionEmail, {
   getNewSuggestionSubject,
   type NewSuggestionEmailProps,
 } from "./new-suggestion-email"
+import ReviewReportedEmail, {
+  getReviewReportedSubject,
+  type ReviewReportedEmailProps,
+} from "./review-reported-email"
 import SuggestionLiveEmail, {
   getSuggestionLiveSubject,
   type SuggestionLiveEmailProps,
@@ -84,6 +88,12 @@ const feedbackUpdate: FeedbackUpdateEmailProps = {
   statusLabel: "In progress",
   note: "We found the cause. A fix comes this week.",
   boardUrl: `${SITE_URL}/feedback`,
+}
+
+const reviewReported: ReviewReportedEmailProps = {
+  placeName: "Cafe Niloufer",
+  reasonLabel: "Spam or an advert",
+  reviewsUrl: `${ADMIN_URL}/reviews`,
 }
 
 /** Every email, with sample details, for the admin's preview page. */
@@ -165,6 +175,15 @@ export const EMAIL_PREVIEWS = [
     to: SAMPLE_EMAIL,
     subject: getFeedbackUpdateSubject(feedbackUpdate),
     email: <FeedbackUpdateEmail {...feedbackUpdate} />,
+  },
+  {
+    id: "review-reported",
+    name: "Review reported",
+    whenSent:
+      "Someone reports a review, the first time only. Goes to every editor and super admin.",
+    to: "editor@example.com",
+    subject: getReviewReportedSubject(reviewReported),
+    email: <ReviewReportedEmail {...reviewReported} />,
   },
 ]
 

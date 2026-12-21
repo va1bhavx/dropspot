@@ -58,6 +58,8 @@ function describePlaceChange(change: PlaceChange) {
       return "Closed and removed from Explore"
     case "reopened":
       return "Reopened as a draft"
+    case "checked":
+      return "Checked that it's still right"
   }
 }
 

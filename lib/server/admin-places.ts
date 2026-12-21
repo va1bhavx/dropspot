@@ -1,6 +1,6 @@
 import { canEditPlace, canPublish } from "@/lib/admin-roles"
 import { getPageRange, type PageRequest } from "@/lib/pagination"
-import { NEW_AREA, type PlaceInput } from "@/lib/place-input"
+import { MUST_TRY_LIMIT, NEW_AREA, type PlaceInput } from "@/lib/place-input"
 import { toSlug } from "@/lib/slug"
 import {
   and,
@@ -35,6 +35,7 @@ import {
   notifySuggestersAboutPublish,
 } from "./push-notifications"
 import { refreshPublicPages } from "./refresh-public-pages"
+import { getOwnPicks } from "./reviews"
 
 export type PlaceStatus = (typeof places.$inferSelect)["status"]
 
@@ -291,11 +292,46 @@ export async function updatePlace(id: string, input: PlaceInput) {
   if (place.status !== "draft") refreshPublicPages(id)
 }
 
+/** Adds a favourite that reviewers typed, once an editor has checked it. */
+export async function addToMustTry(id: string, name: string) {
+  const admin = await requireAdmin(canPublish)
+  const place = await getPlaceForChange(id)
+  const picks = await getOwnPicks(id)
+  if (!picks.some((pick) => pick.name === name)) {
+    throw new AdminError("That one has changed. Reload the page.")
+  }
+  if (place.mustTry.length >= MUST_TRY_LIMIT) {
+    throw new AdminError(
+      `Must try is full, with ${MUST_TRY_LIMIT}. Remove one below first.`
+    )
+  }
+
+  const before = pickContent(place)
+  const mustTry = [...place.mustTry, name]
+  await db.batch([
+    db
+      .update(places)
+      .set({ mustTry, updatedAt: new Date() })
+      .where(eq(places.id, id)),
+    // Saved as an edit, so it can be undone from History
+    db.insert(placeChanges).values({
+      placeId: id,
+      userId: admin.id,
+      action: "edited",
+      before,
+      after: { ...before, mustTry },
+    }),
+  ])
+  if (place.status !== "draft") refreshPublicPages(id)
+}
+
 const STATUS_CHANGES = {
   publish: { from: ["draft"], to: "published", action: "published" },
   close: { from: ["draft", "published"], to: "closed", action: "closed" },
   // A reopened place goes back to draft, so it's checked before going live
   reopen: { from: ["closed"], to: "draft", action: "reopened" },
+  // Still published: this only records that someone looked at it again
+  check: { from: ["published"], to: "published", action: "checked" },
 } as const
 
 export type StatusChange = keyof typeof STATUS_CHANGES
@@ -316,7 +352,9 @@ export async function changePlaceStatus(id: string, change: StatusChange) {
       .set({
         status: to,
         updatedAt: new Date(),
-        ...(change === "publish" && { lastCheckedAt: new Date() }),
+        ...((change === "publish" || change === "check") && {
+          lastCheckedAt: new Date(),
+        }),
       })
       .where(eq(places.id, id)),
     db.insert(placeChanges).values({

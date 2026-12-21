@@ -85,6 +85,20 @@
       "when": 1797760627900,
       "tag": "0011_add_nudges",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797871267900,
+      "tag": "0012_add_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797872487365,
+      "tag": "0013_add_review_own_pick",
+      "breakpoints": true
     }
   ]
 }

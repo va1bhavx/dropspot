@@ -6,6 +6,7 @@ import { placeSuggestions } from "./db/schema"
 import { getEmailSettings } from "./email-settings"
 import { listOwnFeedback } from "./feedback"
 import { listOwnPushDevices } from "./push-devices"
+import { listOwnReviewReports, listOwnReviews } from "./reviews"
 
 /** Everything DropSpot keeps about one person, for "Download my data". */
 export async function getAccountExport(userId: string) {
@@ -16,6 +17,8 @@ export async function getAccountExport(userId: string) {
     feedback,
     emailSettings,
     notificationDevices,
+    reviews,
+    reviewReports,
   ] = await Promise.all([
     db
       .select({
@@ -42,6 +45,8 @@ export async function getAccountExport(userId: string) {
     listOwnFeedback(userId),
     getEmailSettings(userId),
     listOwnPushDevices(userId),
+    listOwnReviews(userId),
+    listOwnReviewReports(userId),
   ])
 
   return {
@@ -52,5 +57,7 @@ export async function getAccountExport(userId: string) {
     feedback,
     emailSettings,
     notificationDevices,
+    reviews,
+    reviewReports,
   }
 }

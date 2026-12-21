@@ -1,5 +1,6 @@
 import AdminPage from "@/components/admin/admin-page"
 import ClosePlaceModal from "@/components/admin/close-place-modal"
+import PeopleAlsoLove from "@/components/admin/people-also-love"
 import PlaceForm from "@/components/admin/place-form"
 import PlacePublishChecklist from "@/components/admin/place-publish-checklist"
 import PlaceStatusActions from "@/components/admin/place-status-actions"
@@ -8,6 +9,7 @@ import { canEditPlace, canPublish } from "@/lib/admin-roles"
 import { formatDate } from "@/lib/format-date"
 import { getAdminUser } from "@/lib/server/admin-access"
 import { getAdminPlace, getPlaceFormOptions } from "@/lib/server/admin-places"
+import { getOwnPicks } from "@/lib/server/reviews"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
@@ -29,6 +31,7 @@ export default async function EditPlacePage({
 
   const isLocked = !canEditPlace(admin.role, place.status)
   const isPublisher = canPublish(admin.role)
+  const ownPicks = isPublisher ? await getOwnPicks(id) : []
   const lastChecked = `Last checked: ${
     place.lastCheckedAt ? formatDate(place.lastCheckedAt) : "never"
   }.`
@@ -62,6 +65,9 @@ export default async function EditPlacePage({
       )}
       {isPublisher && place.status === "draft" && (
         <PlacePublishChecklist placeId={place.id} />
+      )}
+      {ownPicks.length > 0 && (
+        <PeopleAlsoLove placeId={place.id} picks={ownPicks} />
       )}
       <PlaceForm
         // Shows the saved values again after a restore elsewhere

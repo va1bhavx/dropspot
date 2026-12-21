@@ -7,6 +7,7 @@ import {
 } from "@/lib/place-input"
 import { AdminError } from "@/lib/server/admin-access"
 import {
+  addToMustTry,
   changePlaceStatus,
   createPlace,
   updatePlace,
@@ -77,6 +78,19 @@ export async function changePlaceStatusAction(
 
   try {
     await changePlaceStatus(placeId, change)
+  } catch (error) {
+    return toResult(error)
+  }
+  revalidatePath("/admin", "layout")
+  return {}
+}
+
+export async function addToMustTryAction(
+  placeId: string,
+  name: string
+): Promise<ActionResult> {
+  try {
+    await addToMustTry(placeId, name)
   } catch (error) {
     return toResult(error)
   }

@@ -2,12 +2,15 @@
 
 import DirectionsLink from "@/components/distance/directions-link"
 import PlaceDistance from "@/components/distance/place-distance"
+import PlaceReviews from "@/components/reviews/place-reviews"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { useDistanceFrom } from "@/hooks/use-distance-from"
+import { usePlaceReviews } from "@/hooks/use-place-reviews"
 import { openUrlModal } from "@/hooks/use-url-modal"
+import { formatDate } from "@/lib/format-date"
 import { isWebLink } from "@/lib/my-place-rules"
 import {
   getGoogleMapsUrl,
@@ -23,6 +26,7 @@ import {
   PlusFreeIcons,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { toast } from "sonner"
 import SharePlaceButton from "./share-place-button"
 import SpotStatusToggle from "./spot-status-toggle"
 import SuggestToDropSpot from "./suggest-to-dropspot"
@@ -52,6 +56,21 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
   // Checked again here, because a guest's places come from their own browser
   const sourceLink =
     place.sourceLink && isWebLink(place.sourceLink) ? place.sourceLink : null
+
+  // Someone's own place is private, so there's nobody to review it
+  const placeReviews = usePlaceReviews(place.isOwn ? null : place.id)
+  const hasReviewed =
+    typeof placeReviews.data === "object" && placeReviews.data.own !== null
+
+  const askHowItWas = () => {
+    if (place.isOwn || hasReviewed) return
+    toast(`How was ${place.name}?`, {
+      action: {
+        label: "Review it",
+        onClick: () => openUrlModal("write-review"),
+      },
+    })
+  }
 
   return (
     <article className="flex h-full flex-col gap-3 text-sm">
@@ -99,7 +118,7 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
           )}
 
           <div className="flex flex-col gap-2">
-            <SpotStatusToggle place={place} hasLabels />
+            <SpotStatusToggle place={place} hasLabels onVisited={askHowItWas} />
             <Button
               variant="outline"
               onClick={() => openUrlModal("add-to-list")}
@@ -158,6 +177,17 @@ export default function PlaceDetails({ place, onBack }: PlaceDetailsProps) {
             <DetailSection title="Good to know">
               <p>{place.tip}</p>
             </DetailSection>
+          )}
+          {place.checkedAt && (
+            <p className="text-xs text-muted-foreground">
+              Checked by DropSpot on {formatDate(place.checkedAt)}
+            </p>
+          )}
+          {!place.isOwn && (
+            <>
+              <Separator />
+              <PlaceReviews place={place} {...placeReviews} />
+            </>
           )}
         </div>
       </ScrollArea>

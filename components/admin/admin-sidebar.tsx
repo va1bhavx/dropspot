@@ -28,6 +28,7 @@ import {
   Mail01Icon,
   Message01Icon,
   Notification01Icon,
+  StarIcon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -43,6 +44,7 @@ const LINKS = [
   { href: "/admin", label: "Home", icon: DashboardSquare01Icon },
   { href: "/admin/places", label: "Places", icon: Location01Icon },
   { href: "/admin/suggestions", label: "Suggestions", icon: InboxIcon },
+  { href: "/admin/reviews", label: "Reviews", icon: StarIcon },
   { href: "/admin/feedback", label: "Feedback", icon: Message01Icon },
   { href: "/admin/history", label: "History", icon: Clock01Icon },
   { href: "/admin/team", label: "Team", icon: UserGroupIcon },
@@ -61,11 +63,14 @@ export default function AdminSidebar({ name, role }: AdminSidebarProps) {
     "/admin/notifications",
     "/admin/emails",
   ]
+  const editorLinks = [
+    "/admin/suggestions",
+    "/admin/reviews",
+    "/admin/feedback",
+  ]
   const links = LINKS.filter((link) => {
     if (superAdminLinks.includes(link.href)) return canManageTeam(role)
-    if (link.href === "/admin/suggestions" || link.href === "/admin/feedback") {
-      return canPublish(role)
-    }
+    if (editorLinks.includes(link.href)) return canPublish(role)
     return true
   })
 

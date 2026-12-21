@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import { FEEDBACK_STATUSES, FEEDBACK_TYPES } from "@/lib/feedback-rules"
+import { REPORT_REASONS, VERDICTS } from "@/lib/review-rules"
 import {
   bigint,
   boolean,
@@ -270,6 +271,7 @@ export const placeChanges = pgTable(
         "closed",
         "reopened",
         "restored",
+        "checked",
       ],
     }).notNull(),
     before: jsonb(),
@@ -279,7 +281,7 @@ export const placeChanges = pgTable(
   (table) => [
     check(
       "place_changes_action_check",
-      sql`${table.action} in ('created', 'edited', 'published', 'closed', 'reopened', 'restored')`
+      sql`${table.action} in ('created', 'edited', 'published', 'closed', 'reopened', 'restored', 'checked')`
     ),
   ]
 )
@@ -410,6 +412,89 @@ export const feedbackChanges = pgTable(
     check(
       "feedback_changes_action_check",
       sql`${table.action} in ('moved', 'hidden', 'shown')`
+    ),
+  ]
+)
+
+/**
+ * What people think of a place, once per person. Everyone sees them. Linked to
+ * the login in the migration, not to profiles, so "Clear my data" keeps them
+ * and deleting the account removes them.
+ */
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    placeId: text("place_id")
+      .notNull()
+      .references(() => places.id),
+    userId: uuid("user_id").notNull(),
+    verdict: text({ enum: VERDICTS }).notNull(),
+    /** What they recommend, from the place's "Must try" at the time */
+    dishes: text().array().notNull().default([]),
+    /** A favourite they typed, which "Must try" didn't have */
+    ownPick: text("own_pick"),
+    tip: text(),
+    /** Whether their first name is shown with it */
+    showsName: boolean("shows_name").notNull(),
+    /** Hidden by the team for breaking the rules. Its writer still sees it. */
+    isHidden: boolean("is_hidden").notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    unique("reviews_place_user_unique").on(table.placeId, table.userId),
+    check(
+      "reviews_verdict_check",
+      sql`${table.verdict} in ('worth-it', 'okay', 'skip')`
+    ),
+  ]
+)
+
+/** Reviews people asked the team to look at. Linked to the login as above. */
+export const reviewReports = pgTable(
+  "review_reports",
+  {
+    reviewId: bigint("review_id", { mode: "number" })
+      .notNull()
+      .references(() => reviews.id, { onDelete: "cascade" }),
+    /** Who reported it. Nobody is shown this, not even the team. */
+    userId: uuid("user_id").notNull(),
+    reason: text({ enum: REPORT_REASONS }).notNull(),
+    /** The team has decided to hide the review or keep it */
+    isHandled: boolean("is_handled").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    // One report per person for each review
+    primaryKey({ columns: [table.reviewId, table.userId] }),
+    check(
+      "review_reports_reason_check",
+      sql`${table.reason} in ('spam', 'abusive', 'personal-details', 'wrong-place')`
+    ),
+  ]
+)
+
+/** What the team decided about a review, and who decided it. */
+export const reviewChanges = pgTable(
+  "review_changes",
+  {
+    id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    reviewId: bigint("review_id", { mode: "number" })
+      .notNull()
+      .references(() => reviews.id, { onDelete: "cascade" }),
+    // The team member. No link to the user table, as in place_changes.
+    userId: uuid("user_id").notNull(),
+    // kept: it was reported, and the team decided it can stay
+    action: text({ enum: ["hidden", "shown", "kept"] }).notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    check(
+      "review_changes_action_check",
+      sql`${table.action} in ('hidden', 'shown', 'kept')`
     ),
   ]
 )

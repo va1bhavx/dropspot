@@ -44,7 +44,7 @@ The loop that grows DropSpot is the last arrow: a shared list brings in the next
 
 **Business point:** people see the value before you ask for anything. Measure the share of visitors who tap at least one pin.
 
-**Leave out:** trending, ratings, reviews and personalised feeds.
+**Leave out:** trending and personalised feeds. Reviews were left out here too, and were added in December 2026: see [reviews-plan.md](reviews-plan.md).
 
 ## Stage 2: Drop a place
 

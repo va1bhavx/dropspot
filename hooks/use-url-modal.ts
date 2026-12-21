@@ -16,6 +16,9 @@ export type ModalId =
   | "new-feedback"
   | "share-place"
   | "edit-profile"
+  | "write-review"
+  | "all-reviews"
+  | "report-review"
 
 const MODAL_PARAM = "modal"
 const TAB_PARAM = "tab"

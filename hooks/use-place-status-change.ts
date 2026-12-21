@@ -7,9 +7,10 @@ const DONE_MESSAGES: Record<StatusChange, string> = {
   publish: "Published. It's on the site now.",
   close: "Closed. It's gone from Explore.",
   reopen: "Reopened as a draft.",
+  check: "Marked as checked today.",
 }
 
-/** Publishes, closes or reopens a place in the admin, and says how it went. */
+/** Publishes, checks, closes or reopens a place in the admin, and says how it went. */
 export function usePlaceStatusChange(placeId: string) {
   const [isChanging, startChanging] = useTransition()
 

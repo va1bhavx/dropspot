@@ -12,5 +12,11 @@ interface PlacePageProps {
 export default function PlacePage({ place }: PlacePageProps) {
   const router = useRouter()
 
-  return <PlaceDetails place={place} onBack={() => router.push("/explore")} />
+  return (
+    <PlaceDetails
+      key={place.id}
+      place={place}
+      onBack={() => router.push("/explore")}
+    />
+  )
 }

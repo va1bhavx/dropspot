@@ -14,6 +14,8 @@ export interface Place {
   mustTry: string[]
   bestTime: string
   tip: string
+  /** When the team last checked it, or empty if nobody has yet */
+  checkedAt?: string | null
   /** A place this person added themselves, which only they can see */
   isOwn?: boolean
   /** The Reel or post someone added their own place from */
